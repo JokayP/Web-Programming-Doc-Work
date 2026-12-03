@@ -18,6 +18,7 @@ Exit code 0 means every enabled check passed. Any failure exits non-zero.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import sys
 import time
@@ -48,6 +49,8 @@ def get_json(base_url: str, path: str, timeout: float) -> object:
         raise SmokeFailure(f"GET {url} returned HTTP {exc.code}") from exc
     except urllib.error.URLError as exc:
         raise SmokeFailure(f"GET {url} failed: {exc.reason}") from exc
+    except (OSError, http.client.HTTPException) as exc:
+        raise SmokeFailure(f"GET {url} failed: {exc}") from exc
     try:
         return json.loads(body)
     except json.JSONDecodeError as exc:

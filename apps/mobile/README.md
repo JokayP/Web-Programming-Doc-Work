@@ -16,4 +16,4 @@ Use the approved DEV host HTTPS origin on physical devices, AWS Academy HTTPS in
 
 For an explicitly authorized synthetic-data emulator session, build React with `VITE_API_BASE_URL=http://10.0.2.2:8081`, sync, and pass `-PskillcheckEmulatorHttp=true` to `assembleDebug`. This opt-in allows mixed content only in that debug variant and limits cleartext network access to the Android emulator host alias. The default debug build and release variants require HTTPS. Physical-device testing requires an approved reachable HTTPS origin and does not use the emulator exception.
 
-The generated native project is present. Sync and APK validation require the shared React bundle. See the [product acceptance checklist](../../docs/sprint-2/product-acceptance.md).
+The generated native project is present. The shared React package is pending integration into `develop`. Sync, APK assembly and device verification require that frontend output. See the [product acceptance checklist](../../docs/sprint-2/product-acceptance.md).

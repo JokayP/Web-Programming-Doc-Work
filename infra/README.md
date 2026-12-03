@@ -7,14 +7,12 @@ Dennis retains WP-91 ownership. Darwin Toapanta implemented this emergency recov
 Use Docker Engine and Compose 2.24.4 or newer. The default project is `skillcheck-dev`, with loopback ports 8081 for the gateway and 8080 for web. Database, core and balancer ports stay internal.
 
 ```sh
-docker compose -f infra/compose.yaml config --quiet
-docker compose -f infra/compose.yaml build core-a gateway
-docker compose -f infra/compose.yaml up -d --no-build gateway
-python3 tests/smoke/smoke_gateway.py --base-url http://127.0.0.1:8081 --attempts 10 --wait 120 --expected-catalog-size 3
-docker compose -f infra/compose.yaml ps
+node scripts/demo.mjs start
+node scripts/demo.mjs status
+node scripts/demo.mjs stop
 ```
 
-Targeting `gateway` starts PostgreSQL, two replicas and the balancer. When WP-93 lands, run `docker compose -f infra/compose.yaml up -d --build` for web, then repeat the smoke against `http://127.0.0.1:8080`. The service expects the root-context `apps/web/Dockerfile` to serve `apps/web/dist` from `/usr/share/nginx/html` on port 80 in Nginx. The mounted config proxies `/api/v1/**` to Gateway.
+The launcher starts Gateway, PostgreSQL, two replicas and the balancer. When the web package and Dockerfile are present, it also builds web and verifies its same-origin API on `http://127.0.0.1:8080`. Use `node scripts/demo.mjs backend` to explicitly exercise the backend. Stop preserves PostgreSQL volumes. The service expects the root-context `apps/web/Dockerfile` to serve `apps/web/dist` from `/usr/share/nginx/html` on port 80 in Nginx. The mounted config proxies `/api/v1/**` to Gateway.
 
 ## AWS Academy QA and PROD
 

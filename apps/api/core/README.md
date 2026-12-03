@@ -52,7 +52,7 @@ Tests are unit and `@WebMvcTest` tests with a mocked service; they do not need a
 
 ## Run locally
 
-With a PostgreSQL instance available and the variables above exported:
+From `apps/api`, with PostgreSQL available and the environment variables above exported:
 
 ```powershell
 .\mvnw.cmd -B -pl core spring-boot:run
@@ -72,10 +72,9 @@ docker run --rm -p 8080:8080 `
 ```
 
 Multi-stage image: Maven + JDK 21 build stage, `eclipse-temurin:21-jre-alpine` runtime, non-root
-user, port 8080. Docker Hub publishing and AWS EC2 deployment (`core-a`, `core-b`) are *planned*.
+user, port 8080. Local Compose uses the same image for `core-a` and `core-b`. Docker Hub publication and authorized EC2 deployment require separate evidence.
 
 ## Status
 
 - Implemented and covered by unit/WebMvc tests: endpoints, instance fallback, JSON error handling.
-- *Planned*: integration smoke against a real PostgreSQL (Docker Compose owned by WP-91),
-  Docker Hub publishing, EC2 deployment.
+- Compose and hosted smoke checks cover the live PostgreSQL topology. Use `node scripts/demo.mjs backend` and record the exact run results separately.
