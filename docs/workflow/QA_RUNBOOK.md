@@ -166,3 +166,7 @@ Acceptance requires both `core-a` and `core-b`. Local Nginx round-robin is integ
 ## 9. Failure handling
 
 Do not repair the machine or infrastructure during a QA run unless that is the assigned task. Capture the failure, the exact command, the exit code, relevant logs and the environment; report the candidate as rejected or blocked instead of editing the result.
+
+## Candidate publication and deployment
+
+Use the [Sprint 2 integration evidence](../sprint-2/integration-evidence.md) for Docker Hub, digest manifest and EC2 deployment steps. Require three catalog records, both real replicas, PostgreSQL persistence through container replacement, and same-origin Web, Android and desktop connectivity evidence for the approved candidate.

@@ -107,3 +107,13 @@ Copy this template into the Jira issue or promotion PR. Replace every placeholde
 - Conditions or follow-up Jira issues:
 - Instructor approval reference (required for `main`):
 - Limitations explicitly excluded from this evidence:
+
+## Sprint 2 required deployment evidence
+
+- Candidate SHA and exact-SHA CI / Compose run:
+- Docker Hub manifest and immutable digest references for web, core and gateway:
+- Approved EC2 QA ingress and architecture:
+- PostgreSQL migration and container replacement evidence:
+- Web, Android and Windows connectivity on EC2:
+- Missing P0 modules / blocked evidence and owners:
+- QA peer approval and instructor production approval:

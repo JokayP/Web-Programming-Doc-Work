@@ -127,3 +127,7 @@ The repository was bootstrapped on 26 November 2026. `develop`, `qa` and `main` 
 5. Administrators must verify rulesets for `develop`, `qa` and `main` and keep `main` as default unless an explicit change is decided.
 
 See [`REPOSITORY_BOOTSTRAP.md`](REPOSITORY_BOOTSTRAP.md) for initial setup history.
+
+## Sprint 2 promotion gate
+
+Require the CI `Integration readiness` result on promotion, successful repository checks, platform connectivity evidence and the approved AWS Academy EC2 QA endpoint. Missing P0 modules block acceptance. Use the digest manifest from the [QA image publication workflow](../../.github/workflows/publish-images.yml) and keep Docker Hub secrets inside the QA environment. See [WP-90 evidence](../sprint-2/integration-evidence.md) for the ruleset audit and owner follow-up.

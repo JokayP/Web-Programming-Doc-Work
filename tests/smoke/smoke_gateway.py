@@ -63,7 +63,7 @@ def validate_catalog(payload: object) -> int:
         for field, expected_type in CHALLENGE_FIELDS.items():
             if field not in item:
                 raise SmokeFailure(f"catalog item {index} is missing '{field}'")
-            if not isinstance(item[field], expected_type):
+            if type(item[field]) is not expected_type:
                 raise SmokeFailure(
                     f"catalog item {index}.{field} must be {expected_type.__name__}"
                 )
@@ -135,6 +135,7 @@ def parse_args() -> argparse.Namespace:
         default=0.0,
         help="Seconds to wait for the gateway before the first check (default: 0)",
     )
+    parser.add_argument("--expected-catalog-size", type=int)
     parser.add_argument(
         "--allow-single",
         action="store_true",
@@ -156,6 +157,8 @@ def main() -> int:
         catalog_size = validate_catalog(
             get_json(args.base_url, "/api/v1/challenges", args.timeout)
         )
+        if args.expected_catalog_size is not None and catalog_size != args.expected_catalog_size:
+            raise SmokeFailure(f"expected {args.expected_catalog_size} catalog items, got {catalog_size}")
         print(f"catalog: {catalog_size} item(s) passed schema validation")
 
         observed = observe_instances(args.base_url, args.attempts, args.timeout)

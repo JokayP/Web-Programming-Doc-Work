@@ -86,3 +86,7 @@ The pnpm workspace covers `apps/web`, `apps/site`, `apps/mobile`, `apps/desktop`
 Do not commit secrets, user recordings, transcripts, private documents, access tokens or real payment credentials. Stripe remains in test mode only. Do not claim unrun tests, unavailable environments or production high availability.
 
 **License:** not selected; public visibility is not equivalent to an open-source license.
+
+## Sprint 2 integration
+
+Follow the [QA runbook](docs/workflow/QA_RUNBOOK.md) and [WP-90 evidence](docs/sprint-2/integration-evidence.md) for module availability, Docker Hub publication, AWS Academy EC2 QA and the release gates. Develop is DEV, qa is QA, and main is the instructor-approved PROD release branch.
