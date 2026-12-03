@@ -27,6 +27,6 @@
 
     <modules>
         <module>core</module>
-        <!-- The "gateway" module (Spring Cloud Gateway) will be added here by Dennis (WP-91). -->
+        <module>gateway</module>
     </modules>
 </project>

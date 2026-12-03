@@ -228,7 +228,7 @@ jobs:
   compose-smoke:
     name: Real Compose integration
     needs: detect
-    if: needs.detect.outputs.compose != '' && needs.detect.outputs.reactor == 'complete' && needs.detect.outputs.web != ''
+    if: needs.detect.outputs.compose != '' && needs.detect.outputs.reactor == 'complete'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -236,13 +236,20 @@ jobs:
       COMPOSE_PROJECT_NAME: skillcheck-ci-${{ github.run_id }}-${{ github.run_attempt }}
       GATEWAY_URL: ${{ vars.CI_GATEWAY_URL || 'http://127.0.0.1:8081' }}
       WEB_URL: ${{ vars.CI_WEB_URL || 'http://127.0.0.1:8080' }}
+      WEB_PRESENT: ${{ needs.detect.outputs.web }}
       POSTGRES_SERVICE: ${{ vars.CI_POSTGRES_SERVICE || 'postgres' }}
     steps:
       - uses: actions/checkout@v4
       - name: Validate and start stack
         run: |
           docker compose config --quiet
-          docker compose up -d --build
+          if [ -n "$WEB_PRESENT" ]; then
+            docker compose up -d --build
+          else
+            echo 'SKIPPED: web image and same-origin ingress (shared React module missing)' >> "$GITHUB_STEP_SUMMARY"
+            docker compose build core-a gateway
+            docker compose up -d --no-build gateway
+          fi
       - name: Verify gateway, persistence and same-origin web ingress
         run: bash tests/smoke/compose_ci.sh
       - name: Collect Compose evidence
