@@ -132,3 +132,7 @@ The dev process exit code after the manual stop is not a failure; the window and
 - The local gateway/backend was not running; connectivity to `http://127.0.0.1:8081` is untested.
 - No code signing, auto-update, installer execution or uninstall verification was performed.
 - Only Windows x64 was built; Tauri mobile/desktop targets for other platforms are out of scope here.
+
+## Shared React build
+
+Run `pnpm --filter @skillcheck/desktop build:exe` from the workspace. When `apps/web/package.json` is present, the wrapper builds and packages `apps/web/dist` with the API origin configured through `VITE_API_BASE_URL`. Set `SKILLCHECK_ENV=QA` or `PROD` and provide the approved HTTPS origin for those environments. DEV defaults to `http://127.0.0.1:8081`. The fallback placeholder is DEV-only and is not shared UI evidence.
