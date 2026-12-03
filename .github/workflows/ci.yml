@@ -76,6 +76,8 @@ jobs:
           python-version: "3.12"
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check:repo
+      - run: node --check scripts/demo.mjs
+      - run: python3 -m unittest discover -s tests/smoke
       - run: pnpm -r --filter '!@skillcheck/desktop' --if-present run check
 
   web:
@@ -244,11 +246,12 @@ jobs:
         run: |
           docker compose config --quiet
           if [ -n "$WEB_PRESENT" ]; then
-            docker compose up -d --build
+            docker compose build core-a gateway web
+            docker compose up -d --no-build --wait --wait-timeout 150 web
           else
             echo 'SKIPPED: web image and same-origin ingress (shared React module missing)' >> "$GITHUB_STEP_SUMMARY"
             docker compose build core-a gateway
-            docker compose up -d --no-build gateway
+            docker compose up -d --no-build --wait --wait-timeout 150 gateway
           fi
       - name: Verify gateway, persistence and same-origin web ingress
         run: bash tests/smoke/compose_ci.sh

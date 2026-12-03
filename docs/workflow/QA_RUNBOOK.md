@@ -1,6 +1,6 @@
 # QA runbook — reproducible commands
 
-**Status:** Prepared 02 December 2026. Commands apply once the referenced modules and Compose stack exist. A command in this document is **not** evidence that it has run; record observed output in the evidence template.
+**Status:** The Core and Gateway Compose stack is versioned. Shared-UI commands require the React package. Record observed results in the evidence template for the exact candidate.
 
 **Candidate:** always test the exact commit/tag being promoted.
 
@@ -33,33 +33,21 @@ pnpm check
 python3 scripts/check_repository.py
 ```
 
-Expected: repository checks pass. This is not an application test.
+Expected: repository and workspace checks pass. Run `python3 -m unittest discover -s tests/smoke` for transport regressions.
 
 ## 2. Gateway, catalog and load balancer (local DEV/Compose)
 
-Start the stack from the repository root (path is provisional until the infrastructure owner publishes the Compose file):
+Run the launcher from the repository root. It verifies the gateway contract and reports backend-only mode when shared web inputs are missing.
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d --build
-docker compose -f infra/docker-compose.yml ps
+node scripts/demo.mjs start
+node scripts/demo.mjs check
+node scripts/demo.mjs status
+node scripts/demo.mjs logs
+node scripts/demo.mjs stop
 ```
 
-Wait for readiness and run the smoke checks:
-
-```bash
-curl -fsS "$GATEWAY_URL/api/v1/challenges"
-curl -fsS "$GATEWAY_URL/api/v1/instance"
-python3 tests/smoke/smoke_gateway.py \
-  --base-url "$GATEWAY_URL" \
-  --attempts 10
-```
-
-Expected: the catalog matches the documented schema (`id`, `title`, `description`, `language: ES`, `durationSeconds` 60–90), each instance response is `core-a` or `core-b`, and both IDs appear across the requests. Collect the raw output and the container status.
-
-```bash
-docker compose -f infra/docker-compose.yml logs --tail=200
-docker compose -f infra/docker-compose.yml down -v
-```
+For an explicit backend-only run, use `node scripts/demo.mjs backend`. The launcher waits for Compose health, checks exactly three challenge records, and sends ten requests to observe both `core-a` and `core-b`. When web is built and running, it verifies the same API through the web ingress. The stop command preserves PostgreSQL volumes.
 
 ### 2.1 QA candidate on EC2
 
@@ -68,7 +56,7 @@ For the integrated QA demonstration, run the same smoke against the approved ing
 ```bash
 export GATEWAY_URL=https://<approved-qa-ingress>
 curl -fsS "$GATEWAY_URL/api/v1/challenges"
-python3 tests/smoke/smoke_gateway.py --base-url "$GATEWAY_URL" --attempts 10
+python3 tests/smoke/smoke_gateway.py --base-url "$GATEWAY_URL" --attempts 10 --expected-catalog-size 3
 ```
 
 Record the EC2 environment, Docker Hub image tags/digests, `docker compose ps` from the instance and the external `curl` output. Local Nginx/Compose is not QA acceptance and a single EC2 instance is not production high availability. Production deployment from `main` remains pending instructor approval.
@@ -78,10 +66,10 @@ Record the EC2 environment, Docker Hub image tags/digests, `docker compose ps` f
 Use the service and credentials declared by the Compose file; do not guess production values:
 
 ```bash
-docker compose -f infra/docker-compose.yml ps
-docker compose -f infra/docker-compose.yml exec <postgres-service> \
+docker compose -f infra/compose.yaml ps
+docker compose -f infra/compose.yaml exec <postgres-service> \
   psql -U <db-user> -d <db-name> -c '\dt'
-docker compose -f infra/docker-compose.yml exec <postgres-service> \
+docker compose -f infra/compose.yaml exec <postgres-service> \
   psql -U <db-user> -d <db-name> -c 'select count(*) from <expected-table>;'
 ```
 
@@ -94,8 +82,7 @@ pnpm install --frozen-lockfile
 pnpm --dir apps/web run lint
 pnpm --dir apps/web run typecheck
 pnpm --dir apps/web run test
-VITE_API_BASE_URL="$GATEWAY_URL" pnpm --dir apps/web run build
-VITE_API_BASE_URL="$GATEWAY_URL" pnpm --dir apps/web run dev
+pnpm --dir apps/web run build
 ```
 
 Record the browser, viewport, tested flows (login/registration, catalog, 60–90 second challenge, Spanish Free vs English Premium demo, score breakdown), console/network errors and screenshots. Native builds must use the approved QA URL, not a committed fixed IP or localhost.
@@ -104,14 +91,14 @@ Record the browser, viewport, tested flows (login/registration, catalog, 60–90
 
 ```bash
 pnpm install --frozen-lockfile
-VITE_API_BASE_URL="$GATEWAY_URL" pnpm --dir apps/mobile run build
+VITE_API_BASE_URL="$GATEWAY_URL" pnpm --dir apps/web run build
 pnpm --dir apps/mobile exec cap sync android
 cd apps/mobile/android && ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n <application-id>/.MainActivity
+adb shell am start -n edu.uce.skillcheck.mobile/.MainActivity
 ```
 
-Record device/emulator model, Android version, APK path, tested flows, microphone permission behavior, and logcat errors. Use the real application ID from `apps/mobile`; do not invent it.
+Record device/emulator model, Android version, APK path, tested flows, microphone permission behavior, and logcat errors. Use application ID `edu.uce.skillcheck.mobile`.
 
 ## 6. Desktop (Windows)
 
@@ -129,9 +116,10 @@ $env:VITE_API_BASE_URL = "http://127.0.0.1:8081"
 pnpm --dir apps/desktop dev
 ```
 
-For the QA candidate, rebuild the Windows executable with the approved ingress URL (never commit a fixed IP):
+For the QA candidate, build the Windows executable with the approved ingress origin:
 
 ```powershell
+$env:SKILLCHECK_ENV = "QA"
 $env:VITE_API_BASE_URL = "https://<approved-qa-ingress>"
 pnpm --dir apps/desktop build
 ```
