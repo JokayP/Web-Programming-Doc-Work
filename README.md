@@ -38,6 +38,19 @@ The target **backend** is Java 21 / Spring Boot. Node.js is allowed for frontend
 
 **For a teacher review:** the current deliverables are the Master Specification and Sprint 1 architecture/technology/AI/security documentation. The application folders are planned structure, not completed code.
 
+## Monorepo workspace
+
+Root workspace metadata is versioned, but application packages are still placeholders. Required tooling: Node.js 24.x, pnpm 12.25.1 (declared in `package.json` and `.nvmrc`), Java 21, Maven 3.9+ and Docker for the backend and infrastructure work.
+
+```powershell
+pnpm install      # resolve workspace packages and refresh pnpm-lock.yaml
+pnpm check        # repository baseline + workspace validation
+pnpm build        # run "build" in every workspace package that defines it
+pnpm test         # same for tests; lint/typecheck/dev are also available
+```
+
+The pnpm workspace covers `apps/web`, `apps/site`, `apps/mobile`, `apps/desktop`, `packages/*` and `tests` once those folders contain a `package.json`. Java modules under `apps/api` are built with Maven, not pnpm.
+
 ## How to contribute
 
 1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [team workflow](docs/workflow/GIT_WORKFLOW.md).
