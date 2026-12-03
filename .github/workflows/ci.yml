@@ -1,0 +1,226 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, qa, main]
+  push:
+    branches: [develop, qa, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Detect available modules
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.detect.outputs.web }}
+      java: ${{ steps.detect.outputs.java }}
+      api_dir: ${{ steps.detect.outputs.api_dir }}
+      desktop: ${{ steps.detect.outputs.desktop }}
+      compose: ${{ steps.detect.outputs.compose }}
+      compose_file: ${{ steps.detect.outputs.compose_file }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Detect modules and report pending work
+        id: detect
+        shell: bash
+        run: |
+          {
+            echo "### CI module detection"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f apps/web/package.json ]; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            echo "- React/TypeScript: detected \`apps/web/package.json\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "web=false" >> "$GITHUB_OUTPUT"
+            echo "- React/TypeScript: **pending** (no \`apps/web/package.json\`)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          api_dir=""
+          pom_file=$(find apps/api -maxdepth 3 -name pom.xml -not -path '*/target/*' 2>/dev/null | sort | head -n 1 || true)
+          if [ -n "$pom_file" ]; then
+            api_dir=$(dirname "$pom_file")
+          fi
+          if [ -n "$api_dir" ]; then
+            echo "java=true" >> "$GITHUB_OUTPUT"
+            echo "api_dir=$api_dir" >> "$GITHUB_OUTPUT"
+            echo "- Java/Maven: detected \`$pom_file\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "java=false" >> "$GITHUB_OUTPUT"
+            echo "api_dir=" >> "$GITHUB_OUTPUT"
+            echo "- Java/Maven: **pending** (no Maven POM under \`apps/api\`)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [ -f apps/desktop/src-tauri/Cargo.toml ]; then
+            echo "desktop=true" >> "$GITHUB_OUTPUT"
+            echo "- Tauri desktop: detected \`apps/desktop/src-tauri/Cargo.toml\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "desktop=false" >> "$GITHUB_OUTPUT"
+            echo "- Tauri desktop: **pending** (no \`apps/desktop/src-tauri/Cargo.toml\`)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          compose_file=$(find . -maxdepth 3 \( -name 'docker-compose.yml' -o -name 'docker-compose.yaml' -o -name 'compose.yml' -o -name 'compose.yaml' \) -not -path './.git/*' -not -path './node_modules/*' 2>/dev/null | sort | head -n 1 || true)
+          if [ -n "$compose_file" ]; then
+            echo "compose=true" >> "$GITHUB_OUTPUT"
+            echo "compose_file=$compose_file" >> "$GITHUB_OUTPUT"
+            echo "- Docker Compose smoke: detected \`$compose_file\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "compose=false" >> "$GITHUB_OUTPUT"
+            echo "compose_file=" >> "$GITHUB_OUTPUT"
+            echo "- Docker Compose smoke: **pending** (no Compose file)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "A pending module is not a passing application test." >> "$GITHUB_STEP_SUMMARY"
+
+  web:
+    name: React / TypeScript
+    needs: detect
+    if: needs.detect.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        working-directory: apps/web
+        run: pnpm run --if-present lint
+      - name: Typecheck
+        working-directory: apps/web
+        run: pnpm run --if-present typecheck
+      - name: Detect test script
+        id: tests
+        working-directory: apps/web
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const p=require('./package.json');const has=Boolean(p.scripts&&p.scripts.test);fs.appendFileSync(process.env.GITHUB_OUTPUT,'present='+has+'\n');if(!has){fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### Web tests pending\\n\\napps/web/package.json has no test script. This job did not run application tests.\\n');console.log('::warning title=Web tests pending::No test script in apps/web/package.json')}"
+      - name: Unit tests
+        if: steps.tests.outputs.present == 'true'
+        working-directory: apps/web
+        run: pnpm run test
+      - name: Verify build script exists
+        working-directory: apps/web
+        run: node -e "const p=require('./package.json'); if(!p.scripts||!p.scripts.build){console.error('apps/web/package.json has no build script');process.exit(1)}"
+      - name: Build
+        working-directory: apps/web
+        run: pnpm run build
+
+  java:
+    name: Java 21 / Maven
+    needs: detect
+    if: needs.detect.outputs.java == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Maven verify
+        working-directory: ${{ needs.detect.outputs.api_dir }}
+        run: mvn -B -ntp verify
+      - name: Report Maven test evidence
+        shell: bash
+        working-directory: ${{ needs.detect.outputs.api_dir }}
+        run: |
+          count=$(find . -path '*/surefire-reports/*.txt' | wc -l)
+          if [ "$count" -gt 0 ]; then
+            echo "### Java test evidence" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Surefire report files: $count" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Java tests pending" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Maven completed but no Surefire reports were produced. This is not passing application test evidence." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Java tests pending::No Surefire reports produced by mvn verify"
+          fi
+
+  desktop:
+    name: Tauri Windows build
+    needs: detect
+    if: needs.detect.outputs.desktop == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Cargo check
+        run: pnpm --filter @skillcheck/desktop check
+      - name: Build Windows executable
+        run: pnpm --filter @skillcheck/desktop build:exe
+      - name: Upload desktop executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillcheck-desktop-windows-x64
+          path: apps/desktop/src-tauri/target/release/skillcheck-desktop.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  compose-smoke:
+    name: Docker Compose integration smoke
+    needs: detect
+    if: needs.detect.outputs.compose == 'true'
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: ${{ needs.detect.outputs.compose_file }}
+      GATEWAY_URL: http://127.0.0.1:8081
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start stack
+        run: docker compose -f "$COMPOSE_FILE" up -d --build
+      - name: Wait for gateway
+        shell: bash
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS "$GATEWAY_URL/api/v1/challenges" >/dev/null; then
+              echo "Gateway ready after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Gateway did not become ready at $GATEWAY_URL"
+          docker compose -f "$COMPOSE_FILE" ps
+          exit 1
+      - name: Run gateway and load-balancer smoke
+        run: python3 tests/smoke/smoke_gateway.py --base-url "$GATEWAY_URL" --attempts 10
+      - name: Dump Compose status and logs on failure
+        if: failure()
+        run: |
+          docker compose -f "$COMPOSE_FILE" ps
+          docker compose -f "$COMPOSE_FILE" logs --tail=200
+      - name: Stop stack
+        if: always()
+        run: docker compose -f "$COMPOSE_FILE" down -v

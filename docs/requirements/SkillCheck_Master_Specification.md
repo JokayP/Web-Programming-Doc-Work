@@ -66,7 +66,7 @@ The requirement below remains **optional**, even though QA and PROD have `x` mar
 - **Scope lock:** R01–R26 are mandatory features or engineering constraints. They must not be dropped because a different stack is easier. If an ambiguity remains, record the risk and implement all unambiguous portions.
 - **Explicit technology requirements:** R02 specifies Java Spring Boot and ReactJS; R06 requires AWS **and** a PaaS; R09 names Docker and Docker Hub. The solution architecture below includes all of them.
 - **Minimum quantities:** R03 covers web, mobile and desktop with roles/permissions; R08 lists load, unit, functional and E2E test types across frontend/backend with GitHub Actions; R10 requires four or more design principles; R11 at least four databases including cache and document; R14 at least three communications; R15 at least two architectures.
-- **Named examples and ambiguities:** R05 names Cloudflare, Keycloak and CORS; the working baseline implements all three. R14 provides several protocol names; the working baseline provides REST, WebSocket and webhooks while treating SOAP as a clarification item. R23 states `SDD , ODD` without defining the terms; do not fabricate meanings or mark R23 complete until clarified.
+- **Named examples and ambiguities:** R05 names Cloudflare, Keycloak and CORS; the working baseline implements all three. R14 provides several protocol names; the working baseline provides REST, WebSocket and webhooks while treating SOAP as a clarification item. R23 states `SDD , ODD`; the team supplied the expansions **Spec-Driven Development** and **Organic Driven Development** on 02 December 2026. Apply specification-first implementation and feedback-driven iteration, documenting acceptance criteria, tests and changes. Instructor acceptance and evidence remain to be verified.
 - **Evidence rule:** Design coverage does not mean implementation, QA or production completion. Evidence must exist for each relevant environment before claiming a requirement is delivered.
 
 ## 1.4 Mandatory requirement-to-design matrix
@@ -97,7 +97,7 @@ The table maps every requirement to a specific architecture component, implement
 | R20 | n8n | Consent-filtered weekly practice reminder/report workflow | AI & automation |
 | R21 | RAG | ACL-safe curated and user-private retrieval | AI & automation |
 | R22 | Astro | Landing page and public documentation | Architecture & platform |
-| R23 | SDD, ODD | **OPEN:** instructor expansion/interpretation required | Project governance / instructor clarification |
+| R23 | SDD, ODD | Spec-Driven Development and Organic Driven Development (team-supplied); specification, tests and documented iteration evidence; instructor acceptance pending | Project governance / instructor clarification |
 | R24 | WebAssembly | Rust/WASM waveform and silence feature extraction | Architecture & platform |
 | R25 | Embeddings architecture | Versioned embeddings stored in Qdrant, deletion lifecycle | AI & automation |
 | R26 | OWASP | OWASP Top 10 2025 + ASVS 5.0 control mapping | Security engineering |
@@ -389,7 +389,7 @@ Alerts cover failed analysis jobs, elevated error rates, gateway 5xx, failed web
 
 | ADR / question | Current recommended position | Required decision owner |
 |---|---|---|
-| ADR-0001 Monorepo and collaboration baseline | Single repository; GitHub Flow with protected `main` and short-lived Jira branches | Team / repository owner |
+| ADR-0001 Monorepo and collaboration baseline | Single repository; three permanent branches (`develop`, `qa`, `main`) with short-lived Jira branches and instructor-approved production release | Team / repository owner |
 | ADR-0002 Product scope and plans | Spanish Free; English Premium test; equal primary features on all 3 platforms | Product Owner / team |
 | ADR-0003 Backend architecture | Java Spring Boot is the mandatory core API technology | Technical team |
 | ADR-0004 Client architecture | React microfrontends + Astro + Capacitor + Tauri | Technical team |
@@ -407,7 +407,7 @@ Alerts cover failed analysis jobs, elevated error rates, gateway 5xx, failed web
 
 | ID | Risk or clarification | Treatment / release gate |
 |---|---|---|
-| EXT-01 | R23 `SDD , ODD` not defined | Ask instructor; do not invent the acronyms or mark coverage complete |
+| EXT-01 | R23 SDD / ODD expansions supplied; acceptance evidence pending | Confirm instructor acceptance of practical evidence; do not mark coverage complete without verification |
 | EXT-02 | Whether SOAP and named security products are individually mandated | Confirm with instructor; design already covers 3 methods and all named security categories |
 | RISK-01 | Zero-dollar budget versus real multi-AZ HA and paid inference | Never claim full PROD HA at zero cost; get credits/funding and verify pricing before deploy |
 | RISK-02 | Four data stores increase operational complexity | Purposeful ownership, minimal instances in local/QA, managed options only when funded |
@@ -426,7 +426,7 @@ Alerts cover failed analysis jobs, elevated error rates, gateway 5xx, failed web
 2. Distinguish **MANDATORY TEACHER REQUIREMENT**, **STAKEHOLDER PRODUCT DECISION**, **PROPOSED TECHNICAL BASELINE**, **TEAM-APPROVED ADR**, and **IMPLEMENTED/VERIFIED EVIDENCE**.
 3. The product backend is **Java Spring Boot** in accordance with R02. JavaScript tooling is permitted for React and build tasks; do not substitute Node.js/Express for the required backend.
 4. Do not reduce the platform to one SPA or one PostgreSQL database. Include microfrontends, Astro, WebAssembly and four purpose-specific databases.
-5. Never invent the meanings of SDD/ODD; never convert optional Next.js-style rendering requirements into mandatory scope.
+5. Use the team-supplied SDD/ODD expansions — **Spec-Driven Development** and **Organic Driven Development** — and document practical specification, test and iteration evidence; never convert optional Next.js-style rendering requirements into mandatory scope.
 6. Keep the business contract: **students/job seekers; Spanish Free, English Premium demo; 60–90 s challenges; 30/40/30 score; web/mobile/desktop parity; private user and teacher-approved RAG content; configurable limited audio retention**.
 7. Use **AWS + PaaS** as the intended architecture; do not claim a multi-AZ deployed system costs zero dollars. Never use real Stripe billing keys or real charges for the demo.
 8. Treat audio, transcripts and uploaded documents as personal/private data. Validate authorization before database and vector retrieval. Never copy private data or secrets into agent prompts, logs or public documents.
@@ -437,19 +437,26 @@ Alerts cover failed analysis jobs, elevated error rates, gateway 5xx, failed web
 
 **Official team repository:** https://github.com/Web-Programming-uce/Web-Programming-Doc-Work  
 **Ownership:** SkillCheck project team (shared), not an individual role.  
-**Status:** Proposed collaboration policy; repository settings and implementation still require verification.
+**Policy status:** The Scrum Master established the mandatory three-branch workflow on 02 December 2026, superseding the earlier GitHub Flow proposal in `ADR-0001`. The three branches exist and active rulesets were verified on 02 December 2026; required CI status-check rules are not yet configured. `main` remains the default branch until the administrator explicitly decides otherwise.
 
-The repository is where the team will keep the monorepo source code, CI configuration, documentation snapshots, architecture decisions and pull-request history. Confluence remains the shared product/requirement reference; Jira manages task assignments and delivery evidence; GitHub records code and review. Every PR should reference its Jira key and document any architectural change.
+The repository is the shared version-controlled location for source code, CI configuration, documentation snapshots, architecture decisions and pull-request history. Confluence remains the shared product and requirement reference; Jira tracks tasks and delivery evidence; GitHub records code and review. Link the systems with issue keys and URLs instead of maintaining competing task lists.
 
-## 12.1 Branches and review
+## 12.1 Branches, review and promotion
 
-- **Method:** GitHub Flow, with a stable `main` and short-lived topic branches.
-- **Method status:** this workflow is a **proposal for team ratification**, recorded in `ADR-0001`; `qa` and `prod` are environments and evidence gates, not long-lived branches.
-- **Branch format:** `feat/WP-XX-topic`, `fix/WP-XX-topic`, `docs/WP-XX-topic`, `test/WP-XX-topic`, or `chore/WP-XX-topic`.
-- **Conventional Commits:** e.g. `feat(WP-42): add challenge API`, `docs(WP-21): revise stack decision`.
-- **Merge rule:** after the first authorized bootstrap, no direct pushes or force pushes to `main`; one review from a teammate and required CI checks for each PR.
-- **Traceability:** reference Jira tasks, include test evidence and contract/security implications; resolve comments and update the task after merge.
-- **Decision control:** business-rule or major architecture changes require explicit team approval and an ADR; published recommendations are not retroactive evidence of approval.
+**Method:** develop (DEV) → qa (QA) → main (PROD). Individual issue branches target `develop` only.
+
+| Element | Mandatory team working agreement |
+|---|---|
+| `develop` | Daily integration. Accepts reviewed issue PRs from short-lived Jira branches and runs applicable build/unit checks. |
+| `qa` | Integration testing. Accepts reviewed promotion PRs from `develop` only; candidate commit is verified with functional, integration, security and platform evidence. |
+| `main` | Production. Accepts release PRs from `qa` only after documented QA acceptance, applicable CI and explicit instructor approval of that candidate. |
+| Issue branches | `feat/WP-XX-topic`, `fix/WP-XX-topic`, `docs/WP-XX-topic`, `test/WP-XX-topic` or `chore/WP-XX-topic`, created from current `origin/develop`; delete only after reviewed merge. |
+| Commits | Conventional Commits: `feat(WP-XX): ...`, `fix(WP-XX): ...`, `docs(WP-XX): ...`, `test(WP-XX): ...`, `chore(repo): ...`. |
+| PR rules | One focused change per issue PR targeting `develop`. Promotion PRs target `qa` then `main` only. Authors do not self-approve; resolve conversations and pass applicable CI. |
+| Review | At least one teammate from an affected area reviews issue and QA promotion PRs. `main` additionally requires explicit instructor approval of the QA-accepted candidate. |
+| Prohibited | Direct pushes, force pushes or deletion of `develop`, `qa` and `main`; individual PRs to `qa` or `main`; squashing long-lived promotion PRs. |
+| Secrets | Never commit `.env`, tokens, audio, personal documents, private keys or live Stripe credentials. |
+| Evidence | Every PR links Jira and records commands, observed results, screenshots/logs and limitations. A workflow definition is not QA or production evidence. |
 
 ## 12.2 Monorepo directory model
 
@@ -460,6 +467,7 @@ AGENTS.md
 .editorconfig
 .gitignore
 .github/workflows/repository-checks.yml
+.github/workflows/ci.yml
 .github/pull_request_template.md
 docs/requirements/SkillCheck_Master_Specification.md
 docs/sprint-1/
@@ -474,27 +482,33 @@ apps/desktop/   # Tauri wrapper
 packages/ui/    # shared design tokens and React components
 packages/shared/ # OpenAPI-derived TypeScript clients, schemas and shared logic
 infra/          # Docker Compose, AWS/PaaS, Docker Hub, Keycloak
-tests/          # test strategy and suites
+tests/          # test strategy, smoke and integration suites
 scripts/        # repository validation scripts
 ```
 
-This tree is the **single authoritative folder model**; Section 4.2 maps the architectural components onto it. Folders marked for implementation are architectural placeholders, not running services. Node.js is a frontend build-time tool, **not** a substitute for the mandatory Java Spring Boot backend.
+This tree is the **single authoritative folder model**; Section 4.2 maps architectural components onto it. Folders marked for implementation are scaffolding, not evidence of running services. Node.js is a frontend build-time tool, **not** a substitute for the mandatory Java Spring Boot backend.
 
 ## 12.3 Quality, release and safety gates
 
-- The initial GitHub Actions job validates documentation and the folder baseline; it does **not** claim frontend builds, backend tests, deployment or OWASP compliance.
-- Future CI must include frontend and backend unit/functional checks, E2E, load, contract and security evidence; Docker and Docker Hub builds follow approved secrets and image-tag conventions.
-- QA and PROD should be represented by distinct tested environments, secrets, approvals and evidence. Long-lived `qa`/`prod` branches are not necessary for this proposed GitHub Flow.
+- `Repository checks` validates documentation and the folder/encoding baseline on PRs and pushes to `develop`, `qa` and `main`.
+- Application CI jobs are independent and conditional on the module actually existing: React/TypeScript, Java 21/Maven, Tauri on Windows, and Docker Compose smoke on Linux. A missing module is reported as pending, not as a passing application test.
+- Promotion to `qa` requires the integrated candidate to pass functional and integration checks; promotion to `main` requires QA acceptance and explicit instructor approval, not only green CI.
+- Docker Hub publication, cloud deployment and production release remain future gates requiring approved credentials and environments.
 - Never commit passwords, API tokens, `.env` files, recordings, transcripts, private user documents or real Stripe keys.
-- The repository administrator must initialize the empty repo, provision contributor permissions and activate branch protection.
+- The repository administrator must keep rulesets for `develop`, `qa` and `main` enabled, including review, status checks and protection against force pushes and deletion.
 
 ## 12.4 Working procedure
 
-1. Read the Master Specification and the relevant Jira issue.
-2. Branch from `main` and make a focused change.
-3. Run relevant tests, update versioned docs and propose an ADR when decisions change.
-4. Open a PR, include Jira/Confluence links and test evidence, and request peer review.
-5. Resolve comments, pass CI, merge and update Jira.
-6. Coordinate changes in this Master Specification with the repository document snapshot.
+1. Read the Master Specification, current `origin/develop` and the relevant Jira issue.
+2. Create a short-lived Jira branch from `origin/develop`; change only the assigned scope.
+3. Run applicable local checks and update versioned documentation in the same change.
+4. Open a PR targeting `develop` with Jira link, commands, observed evidence and limitations.
+5. Obtain peer review, pass CI, resolve conversations and merge to `develop`; update Jira.
+6. Promote `develop` to `qa` through a reviewed PR and record functional, integration and platform evidence for the exact candidate commit.
+7. After QA acceptance and explicit instructor approval, promote `qa` to `main` through a release PR. Never bypass the gate.
 
-**Important:** The more detailed initial repository procedure is versioned in `docs/workflow/GIT_WORKFLOW.md`. The initial repo was confirmed empty on 26 November 2026; this section describes the proposed engineering method, not an already implemented control.
+**SDD / ODD:** **Spec-Driven Development** means the specification and acceptance criteria drive the change, tests and review evidence. **Organic Driven Development** means feedback from real runs, defects and demonstrations drives iterative adjustment without inventing results. R23 instructor acceptance remains pending.
+
+# 13. Delivery update — 02 December 2026
+
+Master requirements R01–R26 and the original requirement text remain unchanged. Sprint 2 is the first implementation increment: web, Android/Capacitor and desktop/Tauri clients, Spring Cloud Gateway, local Nginx load balancing across two Spring Boot replicas and PostgreSQL. Identity, federation and Redis are deferred until the demonstration gate passes. Local load balancing is not production high availability evidence, and the AWS ALB target remains. Jira epic WP-87 tracks SkillCheck; WP-88 tracks the independent academic prototype. Confluence remains authoritative for requirements; this file is the versioned repository snapshot. See `docs/workflow/GIT_WORKFLOW.md` and `docs/workflow/QA_RUNBOOK.md` for the operational procedure.
