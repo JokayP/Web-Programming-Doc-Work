@@ -39,7 +39,7 @@ issue branch (feat|fix|docs|test|chore)/WP-XX-topic
 | [`apps/web/`](apps/web/) | React + TypeScript web shell and microfrontends | Placeholder; pending owner implementation |
 | [`apps/site/`](apps/site/) | Astro public site | Placeholder |
 | [`apps/mobile/`](apps/mobile/) | Capacitor packaging | Placeholder |
-| [`apps/desktop/`](apps/desktop/) | Tauri 2 Windows desktop shell | Implemented on open PR #3; not yet in `develop` |
+| [`apps/desktop/`](apps/desktop/) | Tauri 2 Windows desktop shell | Merged to `develop` (PR #3, 02 Dec 2026); shared React UI integration pending |
 | [`packages/`](packages/) | Shared UI and API contracts | Placeholder |
 | [`infra/`](infra/) | Docker Compose, cloud and infrastructure | Placeholder; Compose pending |
 | [`tests/`](tests/) | Test strategy, smoke and integration suites | Gateway smoke script available; application suites pending |

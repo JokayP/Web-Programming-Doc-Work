@@ -136,7 +136,7 @@ $env:VITE_API_BASE_URL = "https://<approved-qa-ingress>"
 pnpm --dir apps/desktop build
 ```
 
-Record window title/size, whether the shared React UI loaded, API requests observed, installer path, installation/uninstallation result and any signing limitation. The current desktop shell uses a labeled placeholder until `apps/web/dist` is integrated.
+The URL only takes effect once the shared React build is integrated; the current placeholder shell does not call the gateway. Record window title/size, whether the shared React UI loaded, API requests observed, installer path, installation/uninstallation result and any signing limitation. The current desktop shell uses a labeled placeholder until `apps/web/dist` is integrated.
 
 ## 7. CI evidence
 
