@@ -1,10 +1,10 @@
 # SkillCheck Windows desktop
 
-Tauri 2 wraps SkillCheck in a native Windows window using WebView2. The development placeholder shell and its executable launch have been verified. The shared React build and API connectivity still need validation.
+Tauri 2 packages the shared React build in a native Windows window using WebView2.
 
 ## Build and run
 
-Use Node.js 22–24, pnpm 12.25.1, the stable Rust MSVC toolchain, C++ Build Tools, Windows SDK and WebView2. Run these from the repository root:
+Use Node.js 24.15 or newer in the 24.x line, pnpm 12.25.1, the stable Rust MSVC toolchain, C++ Build Tools, Windows SDK and WebView2. Run these from the repository root:
 
 ```powershell
 pnpm install --frozen-lockfile

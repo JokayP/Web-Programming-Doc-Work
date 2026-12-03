@@ -10,8 +10,8 @@ const cli = join(desktop, "node_modules", "@tauri-apps", "cli", "tauri.js");
 const configPath = join(desktop, "src-tauri", "tauri.conf.json");
 const [command, ...args] = process.argv.slice(2);
 
-function run(script, parameters, cwd) {
-  const result = spawnSync(process.execPath, [script, ...parameters], {
+function run(program, parameters, cwd) {
+  const result = spawnSync(program, parameters, {
     cwd,
     stdio: "inherit",
   });
@@ -25,7 +25,7 @@ function buildClient() {
       throw new Error("QA and PROD require the shared React application.");
     }
     console.log("SKIPPED: shared React application missing. Packaging development placeholder.");
-    return run(cli, [command, ...args], desktop);
+    return run(process.execPath, [cli, command, ...args], desktop);
   }
 
   const environment = process.env.SKILLCHECK_ENV ?? "DEV";
@@ -46,7 +46,9 @@ function buildClient() {
 
   const pnpm = process.env.npm_execpath;
   if (!pnpm) throw new Error("Run this command through pnpm.");
-  const buildStatus = run(pnpm, ["run", "build"], web);
+  // pnpm sets npm_execpath to its executable or its JavaScript entry point.
+  const [pnpmProgram, ...pnpmArgs] = /\.[cm]?js$/i.test(pnpm) ? [process.execPath, pnpm] : [pnpm];
+  const buildStatus = run(pnpmProgram, [...pnpmArgs, "run", "build"], web);
   if (buildStatus !== 0) return buildStatus;
   if (!existsSync(join(web, "dist", "index.html"))) {
     throw new Error("The shared build must emit apps/web/dist/index.html.");
@@ -61,7 +63,7 @@ function buildClient() {
       build: { frontendDist: "../../web/dist" },
       app: { security: { csp } },
     }));
-    return run(cli, [command, "--config", overlay, ...args], desktop);
+    return run(process.execPath, [cli, command, "--config", overlay, ...args], desktop);
   } finally {
     rmSync(temporary, { recursive: true });
   }

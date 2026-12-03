@@ -25,9 +25,9 @@ Learners need repeatable speaking exercises with a consistent time limit and cle
 | --- | --- |
 | Java backend | Core catalog, replica identity, PostgreSQL schema and Flyway seed data are implemented. |
 | Service topology | Reactive Spring Cloud Gateway, Nginx round-robin, two core containers and persistent PostgreSQL are defined in Compose. |
-| Web | The shared React application and its Dockerfile are pending integration into `develop`. The launcher uses backend-only mode in this checkout. |
-| Android | The Capacitor native project and SDK configuration are tracked. Shared UI, APK and device connectivity evidence require the React build. |
-| Windows | Tauri DEV shell build and launch were verified. Its build wrapper can package the shared React output when it is available. |
+| Web | The shared React app displays the Spanish catalog through Gateway. The demo launcher builds the Nginx web image and checks its same-origin API. |
+| Android | The Capacitor project consumes the shared React build. APK and device connectivity evidence is collected per candidate. |
+| Windows | The Tauri wrapper builds and packages the shared React app. Executable and connectivity evidence is collected per candidate. |
 | Release | CI and reviewed Docker Hub publication workflows are versioned. Registry publication, EC2 deployment and QA approval require their own evidence. |
 
 The [Master Specification](docs/requirements/SkillCheck_Master_Specification.md) retains R01–R26 and tracks the optional SSR/SSG/ISR/CSR item separately. Sprint 2 demonstrates the catalog and delivery foundation. Recording, scoring, identity, payments, AI, RAG and the full datastore architecture remain future work.
@@ -159,9 +159,9 @@ Core reads the catalog from PostgreSQL. Flyway creates the schema and seeds the 
 
 ## Web, Android and Windows execution
 
-- **Web:** After integration, `node scripts/demo.mjs start` builds and serves it on port 8080. Browser API calls use relative `/api/v1/**` paths through the same-origin proxy.
-- **Android:** After the React package lands, build web with the approved `VITE_API_BASE_URL`, run `pnpm --dir apps/mobile exec cap sync android`, then assemble with the wrapper in `apps/mobile/android`. See the [Android README](apps/mobile/README.md).
-- **Windows:** Run `pnpm --filter @skillcheck/desktop build:exe` after a frozen workspace install. DEV can build the labeled native placeholder. QA and PROD packaging require the shared UI and approved HTTPS API origin through `SKILLCHECK_ENV` and `VITE_API_BASE_URL`. See the [desktop README](apps/desktop/README.md).
+- **Web:** Run `node scripts/demo.mjs start` to build and serve the catalog on port 8080. Browser API calls use relative `/api/v1/**` paths through the same-origin proxy. See the [web README](apps/web/README.md) for Vite development.
+- **Android:** Build web with the approved `VITE_API_BASE_URL`, run `pnpm --dir apps/mobile exec cap sync android`, then assemble with the wrapper in `apps/mobile/android`. See the [Android README](apps/mobile/README.md).
+- **Windows:** Run `pnpm --filter @skillcheck/desktop build:exe` after a frozen workspace install. QA and PROD packaging require the approved HTTPS API origin through `SKILLCHECK_ENV` and `VITE_API_BASE_URL`. See the [desktop README](apps/desktop/README.md).
 
 ## DEV, QA and PROD
 
@@ -211,4 +211,4 @@ Track work and review evidence in [Jira](https://uce-group-webprogramming.atlass
 
 ## Known limitations and roadmap
 
-Integrate the shared React build and web image, verify Android and Windows against the real gateway, then publish and deploy the reviewed QA candidate. Production acceptance, multi-host availability and the remaining R01–R26 capabilities need separate implementation and evidence.
+Verify the integrated Docker build, Android APK and Windows executable against the approved gateway, then publish and deploy the reviewed QA candidate. Production acceptance, multi-host availability and the remaining R01–R26 capabilities need separate implementation and evidence.
