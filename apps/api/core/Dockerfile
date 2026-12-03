@@ -9,6 +9,7 @@ WORKDIR /workspace
 # Resolve dependencies first so they are cached between source changes.
 COPY pom.xml ./pom.xml
 COPY core/pom.xml ./core/pom.xml
+COPY gateway/pom.xml ./gateway/pom.xml
 RUN mvn -B -q -pl core -am dependency:go-offline
 
 COPY core/src ./core/src

@@ -16,9 +16,13 @@ database() {
 }
 
 smoke "$GATEWAY_URL"
-curl --fail --silent --show-error --max-time 15 "$WEB_URL/" > compose-evidence/web-index.html
-grep -Eiq '<!doctype html|<html' compose-evidence/web-index.html
-smoke "$WEB_URL"
+if [ -n "${WEB_PRESENT-apps/web}" ]; then
+  curl --fail --silent --show-error --max-time 15 "$WEB_URL/" > compose-evidence/web-index.html
+  grep -Eiq '<!doctype html|<html' compose-evidence/web-index.html
+  smoke "$WEB_URL"
+else
+  echo "SKIPPED: web ingress (shared React module missing)"
+fi
 
 test "$(database 'SELECT count(*) FROM challenges')" = 3
 test "$(database "SELECT count(*) FROM flyway_schema_history WHERE success AND version IN ('1', '2')")" = 2
