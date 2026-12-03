@@ -1,0 +1,16 @@
+{
+  "name": "@skillcheck/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SkillCheck Windows desktop client built with Tauri 2.",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:exe": "tauri build --no-bundle",
+    "check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}
