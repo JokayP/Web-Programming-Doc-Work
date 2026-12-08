@@ -1,0 +1,41 @@
+name: Local gateway load tests
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        type: choice
+        required: true
+        options: [catalog-read, search, instance-balance, attempts-flow]
+      base_url:
+        type: choice
+        options: ['http://127.0.0.1:8081', 'http://127.0.0.1:8080']
+        required: true
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/demo.mjs start
+      - name: Measure the selected route
+        env:
+          SCRIPT: ${{ inputs.script }}
+          BASE_URL: ${{ inputs.base_url }}
+          TOKEN: ${{ inputs.script == 'attempts-flow' && secrets.LOAD_TEST_TOKEN || '' }}
+        run: |
+          mkdir -p tests/load/results
+          docker run --rm --network host --user "$(id -u):$(id -g)" \
+            -v "$PWD/tests/load:/suite" -w /suite -e BASE_URL -e TOKEN grafana/k6:1.3.0 \
+            run --summary-export "/suite/results/$SCRIPT.json" "$SCRIPT.js"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-${{ inputs.script }}
+          path: tests/load/results/*.json
+      - run: node scripts/demo.mjs stop
+        if: always()
