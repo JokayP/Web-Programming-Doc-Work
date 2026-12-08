@@ -24,3 +24,9 @@ The default mode requires both `core-a` and `core-b`. Use `--allow-single` only 
 - Security/privacy: authorization, ownership of documents/vectors, CORS, microphone consent and OWASP checks.
 
 Report evidence in Jira with the exact commit and environment. Never mark a test type complete without running it.
+
+## Sprint 3 browser tests
+
+With Node 24 and the repository pnpm version, run `pnpm install --frozen-lockfile`, `node scripts/demo.mjs start` and `pnpm --filter @skillcheck/tests exec playwright install chromium`. Run `pnpm --filter @skillcheck/tests e2e` and open the report with `pnpm --filter @skillcheck/tests e2e:report`. Stop the stack with `node scripts/demo.mjs stop`.
+
+The catalog uses the running API. The retry case intercepts the catalog request. The suite checks desktop Chromium and Pixel 7 emulation, including serious/critical axe findings in both color schemes. E2E_BASE_URL overrides the default local web origin. E2E_INCLUDE_PENDING=1 enables the hash-route contracts for the upcoming recording, results, history, login and dashboard screens. They assume the development mock authentication mode. The microphone fixture contains a generated 75-second tone.
