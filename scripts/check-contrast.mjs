@@ -3,12 +3,17 @@ import { readFileSync } from "node:fs";
 const stylesheet = readFileSync(new URL("../packages/ui/tokens.css", import.meta.url), "utf8");
 const surfaces = ["background", "surface", "surface-raised"];
 const primaryStates = ["primary", "primary-hover", "primary-active"];
-const textOnSurfaces = ["text", "text-muted", "link", "success-text", "accent-text"];
-const indicatorsOnSurfaces = ["control-border", "focus", "success", ...primaryStates];
+const dangerStates = ["danger", "danger-hover", "danger-active"];
+const ranks = ["bronze", "silver", "gold", "platinum", "diamond"];
+const textOnSurfaces = ["text", "text-muted", "link", "success-text", "accent-text", "danger-text"];
+const indicatorsOnSurfaces = ["control-border", "focus", "success", ...primaryStates, ...dangerStates];
 
 const textPairs = [
   ...textOnSurfaces.flatMap((role) => surfaces.map((surface) => [role, surface])),
   ...primaryStates.map((state) => ["on-primary", state]),
+  ...dangerStates.map((state) => ["on-danger", state]),
+  ...ranks.map((rank) => ["on-rank", `rank-${rank}`]),
+  ["on-rank-iron", "rank-iron"],
   ["on-accent", "accent"],
   ["on-disabled", "disabled"],
 ];

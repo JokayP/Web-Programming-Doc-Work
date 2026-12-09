@@ -31,8 +31,23 @@
   --sc-color-accent: var(--sc-brand-accent);
   --sc-color-on-accent: var(--sc-brand-text);
   --sc-color-accent-text: #87502b;
+  --sc-color-danger: #a0243b;
+  --sc-color-danger-hover: #861e32;
+  --sc-color-danger-active: #681627;
+  --sc-color-on-danger: var(--sc-color-on-primary);
+  --sc-color-danger-text: var(--sc-color-danger);
   --sc-color-disabled: #e4d9f5;
   --sc-color-on-disabled: #544775;
+
+  /* Rank badge fills and their foregrounds */
+  --sc-color-rank-iron: #6b7280;
+  --sc-color-rank-bronze: #b87333;
+  --sc-color-rank-silver: #a8b2c1;
+  --sc-color-rank-gold: #e5b53b;
+  --sc-color-rank-platinum: #5fc9c0;
+  --sc-color-rank-diamond: #6c8cff;
+  --sc-color-on-rank: #17112e;
+  --sc-color-on-rank-iron: #ffffff;
 
   /* Typography */
   --sc-font-sans: "Poppins", system-ui, sans-serif;
@@ -85,6 +100,9 @@
   --sc-color-success: #74e2bf;
   --sc-color-success-text: var(--sc-color-success);
   --sc-color-accent-text: var(--sc-color-accent);
+  --sc-color-danger: #fca5ae;
+  --sc-color-danger-hover: #ffc0c6;
+  --sc-color-danger-active: #fa8797;
   --sc-color-disabled: #362a52;
   --sc-color-on-disabled: #cfc1ea;
   --sc-shadow-sm: 0 1px 3px rgb(0 0 0 / 35%);

@@ -12,6 +12,7 @@ it("compiles the public CSS entry points with Tailwind v4", async () => {
     '@import "tailwindcss";',
     '@import "@skillcheck/ui/tailwind-theme.css";',
     '@import "@skillcheck/ui/fonts.css";',
+    '@import "@skillcheck/ui/components.css";',
   ].join("\n");
   const compiler = await compile(source, {
     base: import.meta.dirname,
@@ -29,6 +30,7 @@ it("compiles the public CSS entry points with Tailwind v4", async () => {
     "font-ui",
     "min-h-ui-target",
     "rounded-ui-md",
+    "bg-ui-danger",
   ]);
 
   expect(css).toContain('color-scheme: dark;');
@@ -39,6 +41,10 @@ it("compiles the public CSS entry points with Tailwind v4", async () => {
   expect(css).toContain("font-family: var(--sc-font-sans);");
   expect(css).toContain("min-height: var(--sc-min-target-size);");
   expect(css).toContain("border-radius: var(--sc-radius-md);");
+  expect(css).toContain("background-color: var(--sc-color-danger);");
+  expect(css).toContain(".sc-ui-button:focus-visible");
+  expect(css).toContain("min-block-size: max(44px, var(--sc-min-target-size));");
+  expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   for (const weight of [400, 600, 700]) {
     expect(css).toContain(`font-weight: ${weight};`);
   }
