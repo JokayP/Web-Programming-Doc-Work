@@ -38,6 +38,23 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
+    @ExceptionHandler(ChallengeNotFoundException.class)
+    public ResponseEntity<ApiError> handleChallengeNotFound(
+            ChallengeNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateChallengeException.class)
+    public ResponseEntity<ApiError> handleDuplicateChallenge(
+            DuplicateChallengeException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<ApiError> handleInvalidRequest(InvalidRequestException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
     @ExceptionHandler(InvalidAttemptException.class)
     public ResponseEntity<ApiError> handleInvalidAttempt(
             InvalidAttemptException ex, HttpServletRequest request) {
@@ -48,6 +65,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleAuthenticationRequired(
             AuthenticationRequiredException ex, HttpServletRequest request) {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidWebhookException.class)
+    public ResponseEntity<ApiError> handleInvalidWebhook(
+            InvalidWebhookException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(WebhookNotConfiguredException.class)
+    public ResponseEntity<ApiError> handleWebhookNotConfigured(
+            WebhookNotConfiguredException ex, HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
