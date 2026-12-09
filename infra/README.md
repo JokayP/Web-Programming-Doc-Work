@@ -46,19 +46,21 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 
 ### Rate limiting (gateway, optional)
 
-`RequestRateLimiter` backed by Redis applies to `/api/v1/**` only (not WebSocket or health). It is **off by default** (`SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED=false`): the base stack and CI create no limiter, open no Redis connection and keep the Redis health indicator disabled. The WP-106 overlay (`compose.datastores.yaml`) enables it and passes `SPRING_DATA_REDIS_*`.
+`RequestRateLimiter` backed by Redis applies to `/api/v1/**` only (not WebSocket or health). It is **off by default** (`SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED=false`): the base stack and CI create no limiter and open no Redis connection. The WP-106 overlay (`compose.datastores.yaml`) enables it and passes `SPRING_DATA_REDIS_*`.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED` | `false` | Turn the limiter and Redis health on |
+| `SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED` | `false` | Turn the limiter on |
 | `SKILLCHECK_GATEWAY_RATE_LIMIT_REPLENISH_RATE` | `10` | Tokens added per second per client IP |
 | `SKILLCHECK_GATEWAY_RATE_LIMIT_BURST_CAPACITY` | `20` | Maximum burst per client IP |
 | `SKILLCHECK_GATEWAY_RATE_LIMIT_REQUESTED_TOKENS` | `1` | Cost of one request |
+| `SKILLCHECK_GATEWAY_RATE_LIMIT_TRUSTED_PROXIES` | `web` | Internal proxy hosts/IPs whose `X-Forwarded-For` is trusted |
 
 Rejected requests get `429` with `X-RateLimit-Remaining`, `X-RateLimit-Burst-Capacity`, `X-RateLimit-Replenish-Rate` and `X-RateLimit-Requested-Tokens`.
 
-- **Fail-open.** If Redis is unreachable, Spring Cloud Gateway 4.3.5 `RedisRateLimiter` logs `Error calling rate limiter lua` and **allows** the request (`X-RateLimit-Remaining: -1`). Redis timeouts are 500 ms, so each request is delayed by up to about 0.5 s while Redis is down. With the limiter enabled, the gateway `/actuator/health` reports `DOWN` (503) while Redis is down, although traffic still passes; monitor it as an alert, and do not use it to remove the gateway from a load balancer without reviewing this trade-off.
-- **Client IP.** The key is the client IP. Behind the web Nginx the TCP peer is the proxy, so the gateway trusts only the **last** `X-Forwarded-For` entry, which the web Nginx appends (`$proxy_add_x_forwarded_for`) from the real peer; earlier client-supplied entries are ignored. Without the header the TCP peer address is used. A client that calls the gateway port directly, bypassing Nginx, could choose its own `X-Forwarded-For` value; this is acceptable only because the gateway port is published on DEV loopback only and QA publishes no gateway port. Behind an additional QA host proxy, all clients would share that proxy's IP unless the host proxy also forwards `X-Forwarded-For` and the trusted index is increased.
+- **Fail-open.** If Redis is unreachable, Spring Cloud Gateway 4.3.5 `RedisRateLimiter` logs `Error calling rate limiter lua` and **allows** the request (`X-RateLimit-Remaining: -1`). Redis timeouts are 500 ms, so each request is delayed by up to about 0.5 s while Redis is down; monitor that log as an alert.
+- **Health is independent of Redis.** `management.health.redis.enabled` is always `false`. Because the limiter fails open, a Redis outage must not mark the gateway `DOWN` and make Compose or a load balancer remove a gateway that still serves traffic.
+- **Client IP.** The key is the client IP. `X-Forwarded-For` is trusted **only when the TCP peer is the internal web Nginx** (`SKILLCHECK_GATEWAY_RATE_LIMIT_TRUSTED_PROXIES`, default `web`, re-resolved every 10 s off the request path); then the last entry, which that Nginx appends from the real peer (`$proxy_add_x_forwarded_for`), is used and earlier client-supplied entries are ignored. Any other peer, such as a direct call to the DEV gateway port 8081, is keyed by its own address and its `X-Forwarded-For` is ignored, so a forged header cannot skip the limit. If the proxy name does not resolve, nothing is trusted. Behind an additional QA host proxy, the web Nginx sees that proxy as the peer; per-client limits there need the host proxy's address handling reviewed.
 
 ### Verification
 
