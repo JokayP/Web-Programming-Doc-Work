@@ -46,3 +46,10 @@ skillcheck:
   attempts:
     # Audio is deleted after this many days, or earlier when the user lowers their preference.
     audio-retention-days: ${ATTEMPT_AUDIO_RETENTION_DAYS:7}
+  security:
+    # Public issuer value of the Keycloak realm. The JWK set URI must be reachable from this container.
+    issuer-uri: ${KEYCLOAK_ISSUER_URI:}
+    jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:}
+    audience: ${KEYCLOAK_AUDIENCE:skillcheck-api}
+  websocket:
+    allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:http://127.0.0.1:5173,http://127.0.0.1:8080}
