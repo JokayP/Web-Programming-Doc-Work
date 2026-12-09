@@ -1,5 +1,6 @@
 package ec.edu.uce.skillcheck.core.evaluation.config;
 
+import ec.edu.uce.skillcheck.core.evaluation.domain.FillerDetector;
 import java.util.concurrent.Executor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +13,15 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Configuration
 @EnableAsync
 public class AsyncConfig {
+
+    /**
+     * The detector is a framework-free domain class, so it is wired here instead of annotating the
+     * domain with {@code @Component}.
+     */
+    @Bean
+    public FillerDetector fillerDetector() {
+        return new FillerDetector();
+    }
 
     @Bean(name = "evaluationExecutor")
     public Executor evaluationExecutor() {
