@@ -32,6 +32,12 @@ management:
     health:
       show-details: never
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
 skillcheck:
   # Replica identity (core-a or core-b). Falls back to "local" when unset.
   instance-id: ${INSTANCE_ID:}
@@ -41,4 +47,8 @@ skillcheck:
     jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:}
     audience: ${KEYCLOAK_AUDIENCE:skillcheck-api}
   websocket:
+    # Comma-separated origins allowed to open /ws/attempts.
     allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:http://127.0.0.1:5173,http://127.0.0.1:8080}
+  billing:
+    # HMAC-SHA256 secret of the test-mode billing provider. Empty disables the endpoint with 503.
+    webhook-secret: ${BILLING_WEBHOOK_SECRET:}
