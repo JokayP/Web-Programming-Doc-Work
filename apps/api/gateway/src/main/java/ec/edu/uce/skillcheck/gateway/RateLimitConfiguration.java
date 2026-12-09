@@ -1,6 +1,5 @@
 package ec.edu.uce.skillcheck.gateway;
 
-import java.net.InetSocketAddress;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
@@ -11,7 +10,6 @@ import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter;
 import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
-import org.springframework.cloud.gateway.support.ipresolver.XForwardedRemoteAddressResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -27,11 +25,10 @@ import reactor.core.publisher.Mono;
  *
  * <p>Fail-open: Spring Cloud Gateway's {@link RedisRateLimiter} allows the request when Redis
  * cannot be reached (it logs the error and returns "allowed"). Availability is preferred over
- * throttling; Redis errors must be monitored.</p>
+ * throttling, so Redis is never part of the gateway health; Redis errors must be monitored.</p>
  *
- * <p>Key: client IP. Behind the web Nginx the TCP peer is the proxy, so the resolver trusts only the
- * last {@code X-Forwarded-For} entry, which the internal Nginx appends from the real peer address.
- * Earlier, client-supplied entries are ignored. Without the header the TCP peer address is used.</p>
+ * <p>Key: client IP from {@link TrustedProxyKeyResolver} ({@code X-Forwarded-For} is trusted only
+ * from the internal Nginx).</p>
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "skillcheck.gateway.rate-limit", name = "enabled", havingValue = "true")
@@ -47,17 +44,9 @@ class RateLimitConfiguration {
     }
 
     @Bean
-    KeyResolver clientIpKeyResolver() {
-        XForwardedRemoteAddressResolver resolver = XForwardedRemoteAddressResolver.maxTrustedIndex(1);
-        return exchange -> {
-            InetSocketAddress address = resolver.resolve(exchange);
-            if (address == null) {
-                return Mono.empty();
-            }
-            return Mono.just(address.getAddress() != null
-                    ? address.getAddress().getHostAddress()
-                    : address.getHostString());
-        };
+    TrustedProxyKeyResolver clientIpKeyResolver(
+            @Value("${skillcheck.gateway.rate-limit.trusted-proxies}") String trustedProxies) {
+        return new TrustedProxyKeyResolver(trustedProxies);
     }
 
     /**
