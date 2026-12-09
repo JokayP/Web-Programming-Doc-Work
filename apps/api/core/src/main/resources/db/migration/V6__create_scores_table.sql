@@ -19,10 +19,22 @@ CREATE TABLE IF NOT EXISTS scores (
     fillers_confirmed_json TEXT         NOT NULL,
     clarity_json           TEXT         NOT NULL,
     created_at             TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    CONSTRAINT fk_scores_attempt FOREIGN KEY (attempt_id) REFERENCES attempts (id) ON DELETE CASCADE,
     CONSTRAINT chk_scores_total CHECK (total BETWEEN 0 AND 100),
     CONSTRAINT chk_scores_rank CHECK (rank IN
         ('IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_scores_created_at ON scores (created_at DESC);
+
+-- WP-96 owns the attempts table (V5) and each task merges independently, so the foreign key is
+-- added only when attempts already exists. On a database migrated with V5 before V6 (the normal
+-- deployment order) the constraint is always present; deploying this branch on its own stays safe.
+DO $$
+BEGIN
+    IF to_regclass('public.attempts') IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_scores_attempt') THEN
+        ALTER TABLE scores
+            ADD CONSTRAINT fk_scores_attempt FOREIGN KEY (attempt_id) REFERENCES attempts (id) ON DELETE CASCADE;
+    END IF;
+END
+$$;
