@@ -50,8 +50,9 @@ management:
       show-details: never
   health:
     redis:
-      # Without the limiter Redis is not a dependency, so it must not turn health DOWN.
-      enabled: ${skillcheck.gateway.rate-limit.enabled}
+      # Never part of gateway health: the rate limiter fails open, so Redis being down must not
+      # mark the gateway DOWN and make Compose or a load balancer remove a working gateway.
+      enabled: false
 
 skillcheck:
   gateway:
@@ -62,3 +63,6 @@ skillcheck:
       replenish-rate: ${SKILLCHECK_GATEWAY_RATE_LIMIT_REPLENISH_RATE:10}
       burst-capacity: ${SKILLCHECK_GATEWAY_RATE_LIMIT_BURST_CAPACITY:20}
       requested-tokens: ${SKILLCHECK_GATEWAY_RATE_LIMIT_REQUESTED_TOKENS:1}
+      # Hosts (or IPs) of the internal reverse proxy whose X-Forwarded-For is trusted. Any other
+      # peer (for example a direct call to the DEV gateway port) is keyed by its own address.
+      trusted-proxies: ${SKILLCHECK_GATEWAY_RATE_LIMIT_TRUSTED_PROXIES:web}
