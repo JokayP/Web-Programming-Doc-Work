@@ -8,10 +8,23 @@ server:
 spring:
   application:
     name: skillcheck-gateway
+  data:
+    redis:
+      # Used only when skillcheck.gateway.rate-limit.enabled=true (SPRING_DATA_REDIS_* in the
+      # datastores overlay). Short timeouts keep the fail-open path fast when Redis is down.
+      host: localhost
+      port: 6379
+      timeout: 500ms
+      connect-timeout: 500ms
+      repositories:
+        enabled: false
   cloud:
     gateway:
       server:
         webflux:
+          # Gateway's own RedisRateLimiter auto-configuration follows the SkillCheck switch.
+          redis:
+            enabled: ${skillcheck.gateway.rate-limit.enabled}
           httpclient:
             connect-timeout: 3000
             response-timeout: 10s
@@ -20,6 +33,12 @@ spring:
               uri: ${GATEWAY_UPSTREAM_URL:http://load-balancer:8080}
               predicates:
                 - Path=/api/v1/**
+            # WebSocket upgrade for /ws/attempts (Core). The ws:// scheme selects the
+            # gateway WebSocket routing filter. Not rate limited.
+            - id: skillcheck-ws
+              uri: ${GATEWAY_WS_UPSTREAM_URL:ws://load-balancer:8080}
+              predicates:
+                - Path=/ws/**
 
 management:
   endpoints:
@@ -29,7 +48,17 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    redis:
+      # Without the limiter Redis is not a dependency, so it must not turn health DOWN.
+      enabled: ${skillcheck.gateway.rate-limit.enabled}
 
 skillcheck:
   gateway:
     allowed-origins: "${GATEWAY_ALLOWED_ORIGINS:http://localhost:8080,http://127.0.0.1:8080,https://localhost,http://tauri.localhost,https://tauri.localhost,tauri://localhost}"
+    rate-limit:
+      enabled: ${SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED:false}
+      # Token bucket per client IP: sustained requests per second and short burst size (DEV values).
+      replenish-rate: ${SKILLCHECK_GATEWAY_RATE_LIMIT_REPLENISH_RATE:10}
+      burst-capacity: ${SKILLCHECK_GATEWAY_RATE_LIMIT_BURST_CAPACITY:20}
+      requested-tokens: ${SKILLCHECK_GATEWAY_RATE_LIMIT_REQUESTED_TOKENS:1}
