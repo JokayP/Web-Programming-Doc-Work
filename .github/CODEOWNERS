@@ -1,9 +1,9 @@
 # José Cuadro · automatic review
 /apps/api/core/ @Jose5273
 
-# Jordan Sánchez · manual review until administrator confirms GitHub account
-/apps/web/
-/docs/frontend/forms-rhf-vs-formik.md
+# Jordan Sánchez · front-end review
+/apps/web/ @Jordanjisv
+/docs/frontend/forms-rhf-vs-formik.md @Jordanjisv
 
 # Jostin Lemache · automatic review
 /apps/api/gateway/ @DavidJostin

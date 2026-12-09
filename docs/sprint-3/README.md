@@ -8,7 +8,7 @@
 | Denis Bermeo | Scrum Master and BI | 109–113 |
 | Darwin Toapanta | Product Owner and UI/UX | 114–118 |
 
-The path assignments and exceptions are listed in [CODEOWNERS](../../.github/CODEOWNERS). Request manual review from Jordan for his paths until the administrator verifies his account and write access.
+The path assignments and exceptions are listed in [CODEOWNERS](../../.github/CODEOWNERS). Jordan Sánchez (@Jordanjisv) owns the web client and the front-end forms comparison.
 
 ## Sprint documents
 
