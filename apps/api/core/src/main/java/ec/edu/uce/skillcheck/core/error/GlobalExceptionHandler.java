@@ -31,6 +31,23 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "The requested resource does not exist.", request);
     }
 
+    @ExceptionHandler(ChallengeNotFoundException.class)
+    public ResponseEntity<ApiError> handleChallengeNotFound(
+            ChallengeNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateChallengeException.class)
+    public ResponseEntity<ApiError> handleDuplicateChallenge(
+            DuplicateChallengeException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<ApiError> handleInvalidRequest(InvalidRequestException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
     @ExceptionHandler(AuthenticationRequiredException.class)
     public ResponseEntity<ApiError> handleAuthenticationRequired(
             AuthenticationRequiredException ex, HttpServletRequest request) {

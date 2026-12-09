@@ -9,7 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ec.edu.uce.skillcheck.core.challenge.ChallengeController;
+import ec.edu.uce.skillcheck.core.challenge.ChallengeResponse;
 import ec.edu.uce.skillcheck.core.challenge.ChallengeService;
+import ec.edu.uce.skillcheck.core.challenge.Difficulty;
+import ec.edu.uce.skillcheck.core.challenge.Objective;
 import ec.edu.uce.skillcheck.core.error.GlobalExceptionHandler;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -73,13 +76,15 @@ class SecurityConfigTest {
 
     @Test
     void adminRolePassesTheAdminRule() throws Exception {
-        // The challenge CRUD handler itself arrives with WP-95; here 405 proves that the ADMIN
-        // authorization rule let the request through to the dispatcher.
+        given(challengeService.create(any()))
+                .willReturn(new ChallengeResponse(
+                        "new-challenge", "New", "Desc", "EN", 60, Difficulty.EASY, Objective.GROUP, true));
+
         mockMvc.perform(post("/api/v1/challenges")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_BODY))
-                .andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isCreated());
     }
 
     @Test
