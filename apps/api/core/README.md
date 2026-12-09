@@ -25,6 +25,10 @@ Contract: Sprint 2 `openapi.json` (kit).
 | POST | `/api/v1/webhooks/billing` | Signed test-mode billing webhook |
 | WS | `/ws/attempts` | Attempt status frames after an `auth` message |
 | GET | `/api/v1/instance` | `{"instanceId": "<INSTANCE_ID>"}` |
+| POST | `/api/v1/attempts` | Creates an attempt; requires `Idempotency-Key: <uuid>` |
+| PUT | `/api/v1/attempts/{id}/audio` | Multipart audio upload (`file`, `durationMs`) for the owning user |
+| GET | `/api/v1/attempts` | Own attempts, filtered by `challengeId`, `language`, `status` and paginated |
+| GET | `/api/v1/attempts/{id}` | Own attempt detail; someone else's attempt is reported as 404 |
 | GET | `/actuator/health` | Spring Boot Actuator health (status only, no details) |
 
 Errors are returned as JSON (`timestamp`, `status`, `error`, `message`, `path`) without stack traces.
@@ -37,6 +41,8 @@ Errors are returned as JSON (`timestamp`, `status`, `error`, `message`, `path`) 
 | `SPRING_DATASOURCE_USERNAME` | (not committed) | Required |
 | `SPRING_DATASOURCE_PASSWORD` | (not committed) | Required |
 | `INSTANCE_ID` | `core-a` or `core-b` | Replica identity. If missing, `local` is used and a warning is logged |
+| `AUDIO_STORAGE_PATH` | `/data/audio` | Local directory of the audio storage adapter. Never served directly |
+| `ATTEMPT_AUDIO_RETENTION_DAYS` | `7` | Days before the hourly job deletes an attempt audio file |
 | `WEBSOCKET_ALLOWED_ORIGINS` | `http://127.0.0.1:5173,http://127.0.0.1:8080` | Comma-separated origins allowed to open `/ws/attempts` |
 | `BILLING_WEBHOOK_SECRET` | (not committed) | HMAC-SHA256 secret of the test-mode billing provider. Empty disables the webhook with `503` |
 
@@ -85,7 +91,11 @@ Flyway runs on startup (`src/main/resources/db/migration`):
 - `V1__create_challenges_table.sql`: `challenges` table, `duration_seconds` checked to 60-90.
 - `V2__seed_challenges.sql`: the three synthetic Spanish challenges, inserted with
   `ON CONFLICT (id) DO NOTHING` so `core-a` and `core-b` can start against the same database.
-- `V3`-`V6` add the Sprint 3 challenge columns, user tables, attempts and scores in that order.
+- `V5__create_attempts_table.sql`: `attempts` table with the challenge foreign key, the
+  `(user_id, idempotency_key)` unique constraint, the `(user_id, created_at DESC)` and `status`
+  indexes, and the optional `audio_object_key`. Audio bytes are never stored in PostgreSQL.
+- `V3`-`V6` add the Sprint 3 challenge columns, user tables, attempts and scores in that order,
+  including the WP-96 attempts table described above.
 - `V7__create_processed_events.sql`: `processed_events(event_id PK, type, received_at)` for billing
   webhook idempotency.
 
