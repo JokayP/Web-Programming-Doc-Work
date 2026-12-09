@@ -111,5 +111,5 @@ VITE_OIDC_CLIENT_ID=skillcheck-web
 - DEV only: `start-dev`, HTTP, synthetic users. No QA/PROD identity yet.
 - Google identity provider not configured (manual DEV steps above).
 - Android emulator issuer/loopback limitation (see above); mobile login not verified.
-- Gateway CORS (`GATEWAY_ALLOWED_ORIGINS` in `compose.yaml`) does not include `http://127.0.0.1:5173`; Vite dev-server calls to the gateway need a coordinated change outside this overlay.
+- Gateway CORS for `http://127.0.0.1:5173` is not required in DEV because the Vite dev server proxies `/api/v1` same-origin to the gateway; any gateway CORS change will be handled in WP-105.
 - The realm is imported only when it does not exist. To re-import after editing `realm-skillcheck.json`, delete the realm in the admin console or remove the `keycloak-db-data` volume (DEV data loss).
