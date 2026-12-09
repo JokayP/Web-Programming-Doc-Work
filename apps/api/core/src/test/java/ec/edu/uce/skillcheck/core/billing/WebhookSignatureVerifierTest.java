@@ -1,5 +1,6 @@
 package ec.edu.uce.skillcheck.core.billing;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -10,6 +11,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 class WebhookSignatureVerifierTest {
 
@@ -63,5 +65,17 @@ class WebhookSignatureVerifierTest {
 
         assertThatThrownBy(() -> unconfigured.verify(BODY, header))
                 .isInstanceOf(WebhookNotConfiguredException.class);
+    }
+
+    @Test
+    void springSelectsTheConfiguredConstructor() {
+        // Regression: with two constructors and neither annotated, Spring fails the application
+        // startup with "No default constructor found" even though the unit tests are green.
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            context.register(WebhookSignatureVerifier.class);
+            context.refresh();
+
+            assertThat(context.getBean(WebhookSignatureVerifier.class)).isNotNull();
+        }
     }
 }

@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.Instant;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +28,7 @@ public class WebhookSignatureVerifier {
     private final String secret;
     private final Clock clock;
 
+    @Autowired
     public WebhookSignatureVerifier(
             @Value("${skillcheck.billing.webhook-secret:}") String secret) {
         this(secret, Clock.systemUTC());
