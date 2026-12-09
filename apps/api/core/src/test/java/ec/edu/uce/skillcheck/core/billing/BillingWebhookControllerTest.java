@@ -13,6 +13,10 @@ import ec.edu.uce.skillcheck.core.error.GlobalExceptionHandler;
 import ec.edu.uce.skillcheck.core.error.InvalidWebhookException;
 import ec.edu.uce.skillcheck.core.error.InvalidWebhookSignatureException;
 import ec.edu.uce.skillcheck.core.error.WebhookNotConfiguredException;
+import ec.edu.uce.skillcheck.core.security.JwtDecoderConfig;
+import ec.edu.uce.skillcheck.core.security.RestAccessDeniedHandler;
+import ec.edu.uce.skillcheck.core.security.RestAuthenticationEntryPoint;
+import ec.edu.uce.skillcheck.core.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -22,7 +26,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(BillingWebhookController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({
+        SecurityConfig.class,
+        JwtDecoderConfig.class,
+        RestAuthenticationEntryPoint.class,
+        RestAccessDeniedHandler.class,
+        GlobalExceptionHandler.class
+})
 class BillingWebhookControllerTest {
 
     private static final String BODY =

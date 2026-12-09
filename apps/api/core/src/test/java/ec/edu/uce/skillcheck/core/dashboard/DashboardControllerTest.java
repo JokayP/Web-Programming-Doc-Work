@@ -7,16 +7,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ec.edu.uce.skillcheck.core.error.GlobalExceptionHandler;
+import ec.edu.uce.skillcheck.core.security.JwtDecoderConfig;
+import ec.edu.uce.skillcheck.core.security.RestAccessDeniedHandler;
+import ec.edu.uce.skillcheck.core.security.RestAuthenticationEntryPoint;
+import ec.edu.uce.skillcheck.core.security.SecurityConfig;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(DashboardController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({
+        SecurityConfig.class,
+        JwtDecoderConfig.class,
+        RestAuthenticationEntryPoint.class,
+        RestAccessDeniedHandler.class,
+        GlobalExceptionHandler.class
+})
 class DashboardControllerTest {
 
     @Autowired
@@ -36,7 +47,8 @@ class DashboardControllerTest {
                 List.of(new ScoreByDay("2026-12-07", 78.5)),
                 List.of(new FillersByLanguage("ES", 3.25))));
 
-        mockMvc.perform(get("/api/v1/dashboard/summary").principal(() -> "user-1"))
+        mockMvc.perform(get("/api/v1/dashboard/summary")
+                        .with(SecurityMockMvcRequestPostProcessors.jwt().jwt(jwt -> jwt.subject("user-1"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptsTotal").value(12))
                 .andExpect(jsonPath("$.attemptsLast7Days").value(4))
