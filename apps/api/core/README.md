@@ -13,6 +13,10 @@ Contract: Sprint 2 `openapi.json` (kit).
 | --- | --- | --- |
 | GET | `/api/v1/challenges` | JSON array of `{id, title, description, language, durationSeconds}` read from PostgreSQL |
 | GET | `/api/v1/instance` | `{"instanceId": "<INSTANCE_ID>"}` |
+| POST | `/api/v1/attempts` | Creates an attempt; requires `Idempotency-Key: <uuid>` |
+| PUT | `/api/v1/attempts/{id}/audio` | Multipart audio upload (`file`, `durationMs`) for the owning user |
+| GET | `/api/v1/attempts` | Own attempts, filtered by `challengeId`, `language`, `status` and paginated |
+| GET | `/api/v1/attempts/{id}` | Own attempt detail; someone else's attempt is reported as 404 |
 | GET | `/actuator/health` | Spring Boot Actuator health (status only, no details) |
 
 Errors are returned as JSON (`timestamp`, `status`, `error`, `message`, `path`) without stack traces.
@@ -25,6 +29,8 @@ Errors are returned as JSON (`timestamp`, `status`, `error`, `message`, `path`) 
 | `SPRING_DATASOURCE_USERNAME` | (not committed) | Required |
 | `SPRING_DATASOURCE_PASSWORD` | (not committed) | Required |
 | `INSTANCE_ID` | `core-a` or `core-b` | Replica identity. If missing, `local` is used and a warning is logged |
+| `AUDIO_STORAGE_PATH` | `/data/audio` | Local directory of the audio storage adapter. Never served directly |
+| `ATTEMPT_AUDIO_RETENTION_DAYS` | `7` | Days before the hourly job deletes an attempt audio file |
 
 The server listens on port `8080`. See [`.env.example`](.env.example). Never commit a real `.env`.
 
@@ -35,6 +41,9 @@ Flyway runs on startup (`src/main/resources/db/migration`):
 - `V1__create_challenges_table.sql`: `challenges` table, `duration_seconds` checked to 60-90.
 - `V2__seed_challenges.sql`: the three synthetic Spanish challenges, inserted with
   `ON CONFLICT (id) DO NOTHING` so `core-a` and `core-b` can start against the same database.
+- `V5__create_attempts_table.sql`: `attempts` table with the challenge foreign key, the
+  `(user_id, idempotency_key)` unique constraint, the `(user_id, created_at DESC)` and `status`
+  indexes, and the optional `audio_object_key`. Audio bytes are never stored in PostgreSQL.
 
 The catalog is not hardcoded in Java; the API always reads it from PostgreSQL. Hibernate only
 validates the schema (`ddl-auto: validate`).
