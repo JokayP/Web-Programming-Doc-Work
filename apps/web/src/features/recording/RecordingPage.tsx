@@ -2,15 +2,16 @@ import { Button, Card, Skeleton } from "@skillcheck/ui";
 import { Link, useParams } from "react-router-dom";
 import { useChallengeQuery } from "../challenges/queries";
 import { ApiClientError } from "../../shared/api/http";
-import { RecordingPanel } from "./components/RecordingPanel";
+import { RecordingPanel, type RecordingPanelProps } from "./components/RecordingPanel";
 import "@skillcheck/ui/tokens.css";
 import "@skillcheck/ui/fonts.css";
 import "@skillcheck/ui/components.css";
 import "./recording.css";
 
-export function RecordingPage() {
+export function RecordingPage(props: Omit<RecordingPanelProps, "challenge">) {
   const { challengeId = "" } = useParams();
   const query = useChallengeQuery(challengeId);
+
 
   if (query.isPending) return <section className="recording-page"><h1>Grabación</h1><p role="status">Cargando reto…</p><Skeleton /></section>;
   if (query.isError || !query.data) {
@@ -29,7 +30,7 @@ export function RecordingPage() {
           <p>Duración objetivo: {challenge.durationSeconds} segundos</p>
           <p>Tu audio se mantiene en memoria hasta que decidas enviarlo o descartarlo.</p>
         </Card>
-        <RecordingPanel key={challenge.id} challenge={challenge} />
+        <RecordingPanel key={challenge.id} challenge={challenge} {...props} />
       </div>
     </section>
   );

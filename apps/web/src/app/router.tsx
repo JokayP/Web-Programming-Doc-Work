@@ -2,13 +2,15 @@
 import { createHashRouter } from "react-router-dom";
 import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
+import { ResultsPage } from "../features/attempts/ResultsPage";
+import { HistoryPage } from "../features/attempts/HistoryPage";
 import { ProfilePage } from "../features/auth/ProfilePage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { RoleRoute } from "../features/auth/RoleRoute";
 import { Layout } from "../shared/components/Layout";
 import { NotFound } from "../shared/components/NotFound";
 import { CatalogPage } from "../features/challenges/CatalogPage";
-import { RecordingPage } from "../features/recording/RecordingPage";
+import { RecordingRoute } from "../features/attempts/RecordingRoute";
 import { ErrorFallback } from "../shared/components/ErrorBoundary";
 
 function PlaceholderPage({ title }: { title: string }) {
@@ -40,15 +42,15 @@ export const router = createHashRouter([
       { element: <ProtectedRoute />, children: [
       {
         path: "retos/:challengeId/grabar",
-        element: <RecordingPage />,
+        element: <RecordingRoute />,
       },
       {
         path: "intentos/:attemptId",
-        element: <PlaceholderPage title="Resultados" />,
+        element: <ResultsPage />,
       },
       {
         path: "historial",
-        element: <PlaceholderPage title="Historial" />,
+        element: <HistoryPage />,
       },
 
       {

@@ -31,16 +31,20 @@ export const SHORT_RECORDING_WARNING = "Tu grabación durará menos de 60 s y re
 
 export interface RecordingPanelProps {
   challenge: Challenge;
-  onSubmit?: (recording: AudioRecording) => void | Promise<void>;
+  onSubmit?: (recording: AudioRecording) => void | Promise<void | string>;
+  onSubmitted?: (id: string) => void;
+  progress?: number | null;
+  onCancelSubmission?: () => void;
 }
 
-export function RecordingPanel({ challenge, onSubmit }: RecordingPanelProps) {
+export function RecordingPanel({ challenge, onSubmit, onSubmitted, progress, onCancelSubmission }: RecordingPanelProps) {
   const capture = useAudioRecorder(challenge.durationSeconds);
   const [consent, setConsent] = useState(false);
   const [dialog, setDialog] = useState<"redo" | "short" | null>(null);
   const [submissionMessage, setSubmissionMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
   const submittingRef = useRef(false);
   const stopRef = useRef<HTMLButtonElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
@@ -49,6 +53,10 @@ export function RecordingPanel({ challenge, onSubmit }: RecordingPanelProps) {
   const validation = capture.recording ? validateRecording(capture.recording) : null;
   const dirty = !submitted && (capture.state === "requesting" || capture.state === "ready" || capture.state === "recording" || capture.state === "stopping" || capture.state === "review");
   const blocker = useBlocker(dirty);
+
+  useEffect(() => {
+    if (submittedId) onSubmitted?.(submittedId);
+  }, [submittedId, onSubmitted]);
 
   useBeforeUnload((event) => {
     if (dirty) {
@@ -66,6 +74,7 @@ export function RecordingPanel({ challenge, onSubmit }: RecordingPanelProps) {
   }, [capture.state]);
 
   function discard() {
+    onCancelSubmission?.();
     capture.reset();
     setDialog(null);
     setSubmissionMessage("");
@@ -95,11 +104,13 @@ export function RecordingPanel({ challenge, onSubmit }: RecordingPanelProps) {
     setSubmitting(true);
     setSubmissionMessage("");
     try {
-      await onSubmit(recording);
+      const id = await onSubmit(recording);
+      if (typeof id === "string") setSubmittedId(id);
       setSubmitted(true);
       setSubmissionMessage("Grabación entregada al servicio de envío.");
-    } catch {
-      setSubmissionMessage("No pudimos enviar la grabación. Puedes reintentar.");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setSubmissionMessage(navigator.onLine ? "No pudimos enviar la grabación. Puedes reintentar." : "Sin conexión");
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -150,6 +161,8 @@ export function RecordingPanel({ challenge, onSubmit }: RecordingPanelProps) {
             <Button variant="secondary" size="lg" disabled={submitting} onClick={() => setDialog("redo")}>Repetir</Button>
             <Button ref={sendRef} size="lg" disabled={!consent || !validation?.valid || submitting || submitted} loading={submitting} onClick={() => void submitRecording()}>Enviar grabación</Button>
           </div>
+          {progress != null && <progress aria-label="Progreso de envío" max={100} value={progress} />}
+          {submitting && onCancelSubmission && <Button variant="secondary" onClick={discard}>Cancelar envío</Button>}
           <p role="status">{submissionMessage}</p>
         </section>
       )}
