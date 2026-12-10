@@ -10,7 +10,7 @@ import { RoleRoute } from "../features/auth/RoleRoute";
 import { Layout } from "../shared/components/Layout";
 import { NotFound } from "../shared/components/NotFound";
 import { CatalogPage } from "../features/challenges/CatalogPage";
-import { RecordingPage } from "../features/recording/RecordingPage";
+import { RecordingRoute } from "../features/attempts/RecordingRoute";
 import { ErrorFallback } from "../shared/components/ErrorBoundary";
 
 function PlaceholderPage({ title }: { title: string }) {
@@ -42,7 +42,7 @@ export const router = createHashRouter([
       { element: <ProtectedRoute />, children: [
       {
         path: "retos/:challengeId/grabar",
-        element: <RecordingPage />,
+        element: <RecordingRoute />,
       },
       {
         path: "intentos/:attemptId",

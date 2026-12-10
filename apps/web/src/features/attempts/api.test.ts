@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { isAttemptId, isPendingAttempt } from "./api";
-import { parseAttemptEvent } from "./useAttemptStatus";
+import { parseAttemptEvent } from "./attemptSocket";
 
 const id = "a5555555-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 
