@@ -1,14 +1,12 @@
-# WP-111 local load test — 8 December 2026
+# WP-111 local load test — 9 December 2026
 
-Application baseline `b9e4fd0`. Environment: Windows, two native Spring Boot core processes, one Spring gateway, Nginx 1.28.0 and PostgreSQL 16.16. Used existing local application JARs from the Sprint 2 checkout. Nginx used the repository upstream configuration with loopback addresses in place of Compose DNS. Docker Desktop could not start its Linux engine. These measurements describe the local stack.
+Application baseline `2a116bb`. Windows, Java 21, two Spring core replicas, Spring gateway, Nginx 1.28.0, PostgreSQL 16.16 and Keycloak 26.8.2. Native Nginx used the versioned load-balancer configuration with loopback addresses in place of Compose DNS. The local identity provider imported the repository DEV realm. k6 authenticated the synthetic learner using the public skillcheck-web client and authorization code with PKCE.
 
-k6 1.3.0. Set `BASE_URL=http://127.0.0.1:18094`. From the repo root, for each scenario run `k6 run --quiet --summary-export tests/load/results/<scenario>.json tests/load/<scenario>.js`.
-
-| Scenario | Criterion | Observed | Outcome |
+| Scenario | Acceptance threshold | Observation | Result |
 | --- | --- | --- | --- |
-| catalog-read | HTTP failures <1%; p95 <500 ms; each response contains three valid ES challenges | 456 requests, 0 HTTP failures, p95 4.56 ms, 456 successful checks | Passed, exit 0 |
-| instance-balance | Exactly 200 calls, at least 30% per core | 100 core-a, 100 core-b, zero failures | Passed, exit 0 |
-| search | Search p95 <800 ms | Initial probe returned HTTP 404. No timed search workload | Skipped |
-| attempts-flow | Successful evaluation with synthetic USER; default p95 <30 s | Script inspected. Authenticated endpoint unavailable on this baseline | Pending |
+| [Catalog](evidence/2026-12-09/catalog-read.json) | HTTP failure rate <1%, p95 <500 ms, three valid ES challenges | 457 requests, zero failures, p95 4.56 ms | Passed |
+| [Balance](evidence/2026-12-09/instance-balance.json) | 200 requests; each core receives at least 30% | 100 core-a, 100 core-b | Passed |
+| [Search](evidence/2026-12-09/search.json) | HTTP failure rate <1%, p95 <800 ms, paged response | 199 requests including the probe, zero failures, p95 7.31 ms | Passed |
+| [Attempts](evidence/2026-12-09/attempts-flow.json) | Create, upload and reach SCORED or REVIEW_REQUIRED; p95 <30 s | 3 complete iterations, 9/9 checks, completion p95 27.2 ms. All three attempts reached SCORED. | Passed |
 
-[Catalog JSON](../../tests/load/results/catalog-read.json) · [Replica JSON](../../tests/load/results/instance-balance.json) · [Search probe JSON](../../tests/load/results/search.json). The JSON files are local artifacts. GitHub Actions publishes a separate artifact for each dispatched run.
+Command for each scenario: `k6 run --quiet --summary-export <scenario>.json tests/load/<scenario>.js` with BASE_URL=http://127.0.0.1:18294. The identity port was 18180. The token exchange precedes the attempt timer. All four commands exited zero. These results supersede the 8 December search 404 on the older baseline. The workflow's container networking and cleanup still require a Linux Docker engine.
