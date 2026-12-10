@@ -4,10 +4,10 @@ Attach the OSV and pnpm JSON reports, Trivy job and CycloneDX artifact to the is
 
 | Date | Package and version | CVE or advisory | Decision and rationale | Owner | Evidence / expiry |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 | spring-webmvc 6.2.19 | CVE-2026-47890 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line managed by Boot 3.5 (patched in 7.0.9); the core API renders JSON only and uses no SSE fragment streaming. | Jose Cuadro | CI run 48531884739; expires 2027-03-31 |
-| 2026-12-10 | spring-webmvc 6.2.19 | CVE-2026-47884 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the application defines no `XsltView` resolvers. | Jose Cuadro | CI run 48531884739; expires 2027-03-31 |
-| 2026-12-10 | spring-webflux 6.2.19 | CVE-2026-47890 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the gateway proxies REST routes and does not render SSE fragments. | Jose Cuadro | CI run 48531884739; expires 2027-03-31 |
-| 2026-12-10 | spring-webflux 6.2.19 | CVE-2026-47892 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the gateway does not expose the affected header handling path. | Jose Cuadro | CI run 48531884739; expires 2027-03-31 |
+| 2026-12-10 | spring-webmvc 6.2.19 | CVE-2026-47890 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line managed by Boot 3.5 (patched in 7.0.9); the core API renders JSON only and uses no SSE fragment streaming. | Jose Cuadro | Found in run 48531884739; gate green in 48602840505; expires 2027-03-31 |
+| 2026-12-10 | spring-webmvc 6.2.19 | CVE-2026-47884 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the application defines no `XsltView` resolvers. | Jose Cuadro | Found in run 48531884739; gate green in 48602840505; expires 2027-03-31 |
+| 2026-12-10 | spring-webflux 6.2.19 | CVE-2026-47890 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the gateway proxies REST routes and does not render SSE fragments. | Jose Cuadro | Found in run 48531884739; gate green in 48602840505; expires 2027-03-31 |
+| 2026-12-10 | spring-webflux 6.2.19 | CVE-2026-47892 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the gateway does not expose the affected header handling path. | Jose Cuadro | Found in run 48531884739; gate green in 48602840505; expires 2027-03-31 |
 
 ## Local review on 8 December 2026
 
@@ -48,7 +48,7 @@ The first hosted run ([48531884739](https://github.com/Web-Programming-uce/Web-P
 | Area | Change |
 | --- | --- |
 | Maven parent (`apps/api/pom.xml`) | tomcat 10.1.63, netty 4.1.139.Final, jackson 2.21.9, postgresql 42.7.15, bcprov-jdk18on 1.87 |
-| pnpm (`pnpm-workspace.yaml`) | overrides `cross-spawn ^7.1.2` and `tar ^8.1.7`, lockfile regenerated |
+| pnpm (`pnpm-workspace.yaml`) | overrides `cross-spawn ^7.1.2`, `tar ^8.1.7` and `zod ^4.6.6` (the last one arrived with the web dependencies merged from develop), lockfile regenerated |
 | Images | `nginx:1.28-alpine` → `nginx:1.30-alpine` (the 1.28 tag no longer receives Alpine fixes: nginx 1.28.3-r1 remained with 5 CRITICAL and 9 HIGH advisories fixed only from -r8) and `apk upgrade --no-cache` in the three runtime stages |
 | OSV job | scans the resolved CycloneDX BOM and the lockfile instead of re-resolving the POMs, which reported patch levels the build no longer produces |
 | Gate | `docs/security/osv-exceptions.json` and `docs/security/trivy-ignore.yaml` enforce the accepted risks above and fail once an entry expires |
