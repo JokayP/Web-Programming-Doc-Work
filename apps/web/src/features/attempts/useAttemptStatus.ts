@@ -22,5 +22,13 @@ export function useAttemptStatus(id: string) {
     }, getSessionSignal());
   }, [client, id, pending]);
 
+  const terminal = query.data?.status === "SCORED" || query.data?.status === "REVIEW_REQUIRED" ||
+    query.data?.status === "FAILED";
+  useEffect(() => {
+    if (!terminal) return;
+    void client.invalidateQueries({ queryKey: ["attempts"] });
+    void client.invalidateQueries({ queryKey: ["dashboard"] });
+  }, [client, id, terminal]);
+
   return query;
 }

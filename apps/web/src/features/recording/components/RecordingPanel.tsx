@@ -74,6 +74,7 @@ export function RecordingPanel({ challenge, onSubmit, onSubmitted, progress, onC
   }, [capture.state]);
 
   function discard() {
+    onCancelSubmission?.();
     capture.reset();
     setDialog(null);
     setSubmissionMessage("");
@@ -161,10 +162,7 @@ export function RecordingPanel({ challenge, onSubmit, onSubmitted, progress, onC
             <Button ref={sendRef} size="lg" disabled={!consent || !validation?.valid || submitting || submitted} loading={submitting} onClick={() => void submitRecording()}>Enviar grabación</Button>
           </div>
           {progress != null && <progress aria-label="Progreso de envío" max={100} value={progress} />}
-          {submitting && onCancelSubmission && <Button variant="secondary" onClick={() => {
-            onCancelSubmission();
-            discard();
-          }}>Cancelar envío</Button>}
+          {submitting && onCancelSubmission && <Button variant="secondary" onClick={discard}>Cancelar envío</Button>}
           <p role="status">{submissionMessage}</p>
         </section>
       )}
