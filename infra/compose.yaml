@@ -8,7 +8,14 @@ x-core: &core
     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-skillcheck_dev}
     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-skillcheck_dev}
     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-skillcheck-dev-only}
+    # Shared by both replicas (volume audio-data), so either one can read an uploaded file.
+    AUDIO_STORAGE_PATH: /data/audio
+    # Browser Origin reaches Core unchanged through Nginx and the gateway: same origins as
+    # GATEWAY_ALLOWED_ORIGINS plus the Vite dev server.
+    WEBSOCKET_ALLOWED_ORIGINS: ${WEBSOCKET_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,https://localhost,http://tauri.localhost,https://tauri.localhost,tauri://localhost,http://127.0.0.1:5173}
   networks: [data, backplane]
+  volumes:
+    - audio-data:/data/audio
   depends_on:
     postgres:
       condition: service_healthy
@@ -77,6 +84,7 @@ services:
     restart: unless-stopped
     environment:
       GATEWAY_UPSTREAM_URL: ${GATEWAY_UPSTREAM_URL:-http://load-balancer:8080}
+      GATEWAY_WS_UPSTREAM_URL: ${GATEWAY_WS_UPSTREAM_URL:-ws://load-balancer:8080}
       GATEWAY_ALLOWED_ORIGINS: ${GATEWAY_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,https://localhost,http://tauri.localhost,https://tauri.localhost,tauri://localhost}
     networks: [backplane, ingress]
     ports:
@@ -115,3 +123,4 @@ networks:
 
 volumes:
   postgres-data:
+  audio-data:
