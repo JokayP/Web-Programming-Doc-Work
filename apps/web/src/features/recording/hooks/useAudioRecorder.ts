@@ -54,6 +54,8 @@ export function useAudioRecorder(
   const streamRef =
     useRef<MediaStream | null>(null);
 
+  const readyTrackCleanupRef = useRef<(() => void) | null>(null);
+
   const recorderRef =
     useRef<AudioRecorder | null>(null);
 
@@ -84,6 +86,8 @@ export function useAudioRecorder(
   );
 
   const cleanupResources = useCallback(() => {
+    readyTrackCleanupRef.current?.();
+    readyTrackCleanupRef.current = null;
     const recorder = recorderRef.current;
 
     recorderRef.current = null;
@@ -185,6 +189,20 @@ export function useAudioRecorder(
         }
 
         streamRef.current = stream;
+        const tracks = stream.getTracks();
+        const onEnded = () => {
+          if (isCurrentOperation(operation)) {
+            handleFailure(new AudioRecorderError("MICROPHONE_INTERRUPTED", "The microphone was disconnected."));
+          }
+        };
+        for (const track of tracks) track.addEventListener("ended", onEnded);
+        readyTrackCleanupRef.current = () => {
+          for (const track of tracks) track.removeEventListener("ended", onEnded);
+        };
+        if (tracks.some((track) => track.readyState === "ended")) {
+          onEnded();
+          return;
+        }
 
         transition("ready");
       } catch (failure) {
@@ -237,6 +255,9 @@ export function useAudioRecorder(
 
       const operation =
         ++operationRef.current;
+
+      readyTrackCleanupRef.current?.();
+      readyTrackCleanupRef.current = null;
 
       // Transfer stream ownership to AudioRecorder.
       streamRef.current = null;

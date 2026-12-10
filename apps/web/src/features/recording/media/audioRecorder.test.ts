@@ -62,9 +62,10 @@ class MockMediaRecorder extends EventTarget {
 }
 
 function createMockStream() {
-  const track = {
+  const track = Object.assign(new EventTarget(), {
     stop: vi.fn(),
-  };
+    readyState: "live" as MediaStreamTrackState,
+  });
 
   const stream = {
     getTracks: vi.fn(() => [track]),
@@ -626,5 +627,63 @@ describe("Audio recorder resource cleanup", () => {
 
     expect(onStop).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
+  });
+});
+
+describe("Capture safety limits", () => {
+  it("rejects cumulative chunks exceeding the maximum and releases tracks", () => {
+    const { stream, track } = createMockStream();
+    const onError = vi.fn();
+    const onStop = vi.fn();
+    const recorder = new AudioRecorder(stream, { onError, onStop });
+    recorder.start();
+    const native = getRecorder();
+    native.emitData(new Blob([new Uint8Array(10 * 1024 * 1024)]));
+    expect(onError).not.toHaveBeenCalled();
+    native.emitData(new Blob(["x"]));
+    native.emitStop();
+    expect(onError).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code: "FILE_TOO_LARGE" }));
+    expect(track.stop).toHaveBeenCalledTimes(1);
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
+  it("accepts exactly the maximum size", async () => {
+    const { stream } = createMockStream();
+    const recorder = new AudioRecorder(stream);
+    recorder.start();
+    getRecorder().emitData(new Blob([new Uint8Array(10 * 1024 * 1024)]));
+    const pending = recorder.stop();
+    getRecorder().emitStop();
+    await expect(pending).resolves.toMatchObject({ sizeBytes: 10 * 1024 * 1024 });
+  });
+
+  it("discards a capture when a track ends", () => {
+    const { stream, track } = createMockStream();
+    const onError = vi.fn();
+    const onStop = vi.fn();
+    const recorder = new AudioRecorder(stream, { onError, onStop });
+    recorder.start();
+    track.dispatchEvent(new Event("ended"));
+    track.dispatchEvent(new Event("ended"));
+    getRecorder().emitStop();
+    expect(onError).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code: "MICROPHONE_INTERRUPTED" }));
+    expect(track.stop).toHaveBeenCalledTimes(1);
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
+  it("rejects a pending stop after the platform fails to finish", async () => {
+    vi.useFakeTimers();
+    try {
+      const { stream, track } = createMockStream();
+      const recorder = new AudioRecorder(stream);
+      recorder.start();
+      const pending = recorder.stop();
+      const assertion = expect(pending).rejects.toMatchObject({ code: "STOP_TIMEOUT" });
+      vi.advanceTimersByTime(5000);
+      await assertion;
+      expect(track.stop).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

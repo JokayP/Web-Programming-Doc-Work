@@ -76,9 +76,10 @@ vi.mock("../media/audioRecorder", async (importOriginal) => {
 });
 
 function createMockStream() {
-  const track = {
+  const track = Object.assign(new EventTarget(), {
     stop: vi.fn(),
-  };
+    readyState: "live" as MediaStreamTrackState,
+  });
 
   const stream = {
     getTracks: () => [track],
@@ -866,4 +867,16 @@ describe("Audio recording safety and concurrency", () => {
     expect(mocks.dispose)
       .toHaveBeenCalledTimes(1);
   });
+});
+
+it("recovers when the microphone disconnects before recording starts", async () => {
+  const { stream, track } = createMockStream();
+  vi.mocked(requestMicrophone).mockResolvedValue(stream);
+  const { result } = renderHook(() => useAudioRecorder(75));
+  await act(async () => { await result.current.requestPermission(true); });
+  act(() => { track.dispatchEvent(new Event("ended")); });
+  expect(result.current.state).toBe("error");
+  expect(result.current.error).toMatchObject({ code: "MICROPHONE_INTERRUPTED" });
+  expect(track.stop).toHaveBeenCalledTimes(1);
+  expect(mocks.start).not.toHaveBeenCalled();
 });

@@ -15,8 +15,8 @@ export const MIN_RECORDING_DURATION_MS = 1000;
 
 export const SHORT_RECORDING_THRESHOLD_MS = 60_000;
 
-export const MAX_AUDIO_SIZE_BYTES =
-  10 * 1024 * 1024;
+import { MAX_AUDIO_SIZE_BYTES } from "../media/recordingLimits";
+export { MAX_AUDIO_SIZE_BYTES } from "../media/recordingLimits";
 
 export type RecordingValidationError =
   | "EMPTY_AUDIO"

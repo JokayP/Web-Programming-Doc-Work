@@ -5,6 +5,9 @@ import {
 } from "./audioFormat";
 
 import { releaseMicrophone } from "./microphone";
+import { MAX_AUDIO_SIZE_BYTES } from "./recordingLimits";
+
+const STOP_TIMEOUT_MS = 5000;
 
 export interface AudioRecording {
   blob: Blob;
@@ -22,7 +25,10 @@ export type AudioRecorderErrorCode =
   | "RECORDING_FAILED"
   | "EMPTY_RECORDING"
   | "UNSUPPORTED_FORMAT"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "FILE_TOO_LARGE"
+  | "MICROPHONE_INTERRUPTED"
+  | "STOP_TIMEOUT";
 
 export class AudioRecorderError extends Error {
   readonly code: AudioRecorderErrorCode;
@@ -45,6 +51,9 @@ export class AudioRecorder {
   private readonly options: AudioRecorderOptions;
 
   private chunks: Blob[] = [];
+  private sizeBytes = 0;
+  private stopTimeout?: ReturnType<typeof setTimeout>;
+  private readonly tracks: MediaStreamTrack[];
   private startedAt: number | null = null;
   private stoppedAt: number | null = null;
 
@@ -61,6 +70,7 @@ export class AudioRecorder {
   ) {
     this.stream = stream;
     this.options = options;
+    this.tracks = stream.getTracks();
 
     if (typeof MediaRecorder === "undefined") {
       releaseMicrophone(stream);
@@ -71,9 +81,8 @@ export class AudioRecorder {
       );
     }
 
-    const mimeType = selectSupportedMimeType();
-
     try {
+      const mimeType = selectSupportedMimeType();
       this.recorder = mimeType
         ? new MediaRecorder(stream, { mimeType })
         : new MediaRecorder(stream);
@@ -100,6 +109,10 @@ export class AudioRecorder {
       "error",
       this.handleError,
     );
+
+    for (const track of this.tracks) {
+      track.addEventListener("ended", this.handleTrackEnded);
+    }
   }
 
   get state(): RecordingState {
@@ -119,7 +132,13 @@ export class AudioRecorder {
       );
     }
 
+    if (this.tracks.some((track) => track.readyState === "ended")) {
+      this.dispose();
+      throw new AudioRecorderError("MICROPHONE_INTERRUPTED", "The microphone is no longer available.");
+    }
+
     this.chunks = [];
+    this.sizeBytes = 0;
     this.startedAt = performance.now();
     this.stoppedAt = null;
     this.started = true;
@@ -156,6 +175,9 @@ export class AudioRecorder {
     return new Promise<AudioRecording>((resolve, reject) => {
       this.resolveStop = resolve;
       this.rejectStop = reject;
+      this.stopTimeout = setTimeout(() => {
+        this.fail(new AudioRecorderError("STOP_TIMEOUT", "The recorder did not finish in time."));
+      }, STOP_TIMEOUT_MS);
 
       try {
         this.recorder.stop();
@@ -176,6 +198,11 @@ export class AudioRecorder {
       !this.settled &&
       event.data.size > 0
     ) {
+      if (this.sizeBytes + event.data.size > MAX_AUDIO_SIZE_BYTES) {
+        this.fail(new AudioRecorderError("FILE_TOO_LARGE", "The audio exceeds the maximum size."));
+        return;
+      }
+      this.sizeBytes += event.data.size;
       this.chunks.push(event.data);
     }
   };
@@ -245,6 +272,10 @@ export class AudioRecorder {
     this.options.onStop?.(recording);
   };
 
+  private handleTrackEnded = (): void => {
+    this.fail(new AudioRecorderError("MICROPHONE_INTERRUPTED", "The microphone was disconnected."));
+  };
+
   private handleError = (): void => {
     this.fail(
       new AudioRecorderError(
@@ -278,6 +309,13 @@ export class AudioRecorder {
   }
 
   private cleanup(): void {
+    if (this.stopTimeout !== undefined) {
+      clearTimeout(this.stopTimeout);
+      this.stopTimeout = undefined;
+    }
+    for (const track of this.tracks) {
+      track.removeEventListener("ended", this.handleTrackEnded);
+    }
     this.recorder.removeEventListener(
       "dataavailable",
       this.handleDataAvailable,

@@ -131,7 +131,7 @@ export function RecordingPanel({ challenge, onSubmit }: RecordingPanelProps) {
       {capture.error && (
         <div role="alert" className="recording-error">
           <p>{capture.error.name === "MicrophoneError" ? "No pudimos acceder al micrófono" : "No pudimos completar la grabación"}</p>
-          <p>Comprueba los permisos del navegador o del sistema y vuelve a intentarlo.</p>
+          <p>{capture.error.code === "FILE_TOO_LARGE" ? "El audio supera los 10 MB. Graba una respuesta más corta." : capture.error.code === "MICROPHONE_INTERRUPTED" ? "El micrófono se desconectó. Conéctalo y vuelve a intentarlo." : capture.error.code === "STOP_TIMEOUT" ? "No se pudo finalizar el audio. Vuelve a intentarlo." : "Comprueba los permisos del navegador o del sistema y vuelve a intentarlo."}</p>
         </div>
       )}
       <div className="recording-actions">
