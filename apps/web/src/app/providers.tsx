@@ -1,5 +1,6 @@
 
 import type { ReactNode } from "react";
+import { ToastRegion } from "../shared/errors/ToastRegion";
 import { AuthProvider } from "../features/auth/AuthProvider";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./queryClient";
@@ -16,6 +17,7 @@ export function AppProviders({
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>{children}</AuthProvider>
+        <ToastRegion />
       </QueryClientProvider>
     </ErrorBoundary>
   );

@@ -20,6 +20,7 @@ export function useAttemptStatus(id: string) {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: attemptKey(id),
+    meta: { inlineError: true },
     queryFn: ({ signal }) => getAttempt(id, signal),
     enabled: isAttemptId(id),
     refetchInterval: ({ state }) => isPendingAttempt(state.data?.status) ? 2000 : false,

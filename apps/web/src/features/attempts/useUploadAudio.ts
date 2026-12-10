@@ -19,6 +19,7 @@ function wait(delay: number, signal: AbortSignal) {
 export function useUploadAudio() {
   return useMutation({
     gcTime: 0,
+    meta: { inlineError: true },
     mutationFn: async ({ id, recording, signal, onProgress }: {
       id: string; recording: AudioRecording; signal: AbortSignal; onProgress: (progress: number) => void;
     }) => {

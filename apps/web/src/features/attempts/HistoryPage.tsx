@@ -18,6 +18,7 @@ export function HistoryPage() {
       return apiFetch<Page<AttemptSummary>>(`/attempts?${queryParams}`, { auth: true, signal });
     },
     placeholderData: keepPreviousData,
+    meta: { inlineError: true },
   });
 
   function update(key: string, value: string) {

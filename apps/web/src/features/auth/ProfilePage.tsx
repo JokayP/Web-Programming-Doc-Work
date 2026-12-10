@@ -18,6 +18,7 @@ interface Profile {
 export function ProfilePage() {
   const profile = useQuery({
     queryKey: ["me"],
+    meta: { inlineError: true },
     queryFn: ({ signal }) => apiFetch<Profile>("/me", { auth: true, signal }),
   });
 
@@ -36,6 +37,7 @@ function PreferencesForm({ profile }: { profile: Profile }) {
     defaultValues: profile.preferences,
   });
   const save = useMutation({
+    meta: { inlineError: true },
     mutationFn: (body: Preferences) => apiFetch<Profile>("/me/preferences", { auth: true, method: "PUT", body }),
     onSuccess: (updated) => {
       queries.setQueryData(["me"], updated);

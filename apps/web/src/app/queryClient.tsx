@@ -1,5 +1,6 @@
 
-import { QueryClient } from "@tanstack/react-query";
+import { notifyRequestError } from "../shared/errors/errorMessages";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import {
   ApiClientError,
   NetworkError,
@@ -25,6 +26,12 @@ export function shouldRetry(
 }
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => notifyRequestError(error, query.meta?.inlineError),
+  }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) => notifyRequestError(error, mutation.meta?.inlineError),
+  }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

@@ -4,6 +4,8 @@ import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
 import { ResultsPage } from "../features/attempts/ResultsPage";
 import { HistoryPage } from "../features/attempts/HistoryPage";
+import { AdminChallengesPage } from "../features/admin/AdminChallengesPage";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ProfilePage } from "../features/auth/ProfilePage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { RoleRoute } from "../features/auth/RoleRoute";
@@ -13,15 +15,7 @@ import { CatalogPage } from "../features/challenges/CatalogPage";
 import { RecordingPage } from "../features/recording/RecordingPage";
 import { ErrorFallback } from "../shared/components/ErrorBoundary";
 
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <section className="py-8">
-      <h1 className="text-3xl font-bold text-ink">
-        {title}
-      </h1>
-    </section>
-  );
-}
+
 
 export const router = createHashRouter([
   {
@@ -59,11 +53,11 @@ export const router = createHashRouter([
       },
       {
         element: <RoleRoute role="ADMIN" />,
-        children: [{ path: "admin/retos", element: <PlaceholderPage title="Administrar retos" /> }],
+        children: [{ path: "admin/retos", element: <AdminChallengesPage /> }],
       },
       {
         path: "panel",
-        element: <PlaceholderPage title="Panel" />,
+        element: <DashboardPage />,
       },
       ] },
       {
