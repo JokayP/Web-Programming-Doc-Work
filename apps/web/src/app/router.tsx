@@ -3,6 +3,7 @@ import { createHashRouter } from "react-router-dom";
 import { Layout } from "../shared/components/Layout";
 import { NotFound } from "../shared/components/NotFound";
 import { CatalogPage } from "../features/challenges/CatalogPage";
+import { ErrorFallback } from "../shared/components/ErrorBoundary";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -18,6 +19,11 @@ export const router = createHashRouter([
   {
     path: "/",
     element: <Layout />,
+    errorElement: (
+      <ErrorFallback
+        onRetry={() => window.location.reload()}
+      />
+    ),
     children: [
       {
         index: true,
