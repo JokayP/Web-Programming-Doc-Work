@@ -47,5 +47,12 @@ export function useRecordingSubmission(challengeId: string) {
     }
   }
 
-  return { submit, progress, cancel: () => controller.current?.abort() };
+  return {
+    submit,
+    progress,
+    cancel: () => {
+      current.current = null;
+      controller.current?.abort();
+    },
+  };
 }

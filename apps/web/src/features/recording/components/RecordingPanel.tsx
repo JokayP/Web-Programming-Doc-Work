@@ -107,7 +107,8 @@ export function RecordingPanel({ challenge, onSubmit, onSubmitted, progress, onC
       if (typeof id === "string") setSubmittedId(id);
       setSubmitted(true);
       setSubmissionMessage("Grabación entregada al servicio de envío.");
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
       setSubmissionMessage(navigator.onLine ? "No pudimos enviar la grabación. Puedes reintentar." : "Sin conexión");
     } finally {
       submittingRef.current = false;
@@ -160,7 +161,10 @@ export function RecordingPanel({ challenge, onSubmit, onSubmitted, progress, onC
             <Button ref={sendRef} size="lg" disabled={!consent || !validation?.valid || submitting || submitted} loading={submitting} onClick={() => void submitRecording()}>Enviar grabación</Button>
           </div>
           {progress != null && <progress aria-label="Progreso de envío" max={100} value={progress} />}
-          {submitting && onCancelSubmission && <Button variant="secondary" onClick={onCancelSubmission}>Cancelar envío</Button>}
+          {submitting && onCancelSubmission && <Button variant="secondary" onClick={() => {
+            onCancelSubmission();
+            discard();
+          }}>Cancelar envío</Button>}
           <p role="status">{submissionMessage}</p>
         </section>
       )}
