@@ -6,7 +6,10 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 does not ship a Chromium build for Ubuntu 26.04 yet, so the
+    # moving ubuntu-latest label breaks "playwright install". Pin a supported LTS
+    # image and revisit once Playwright supports 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       E2E_INCLUDE_PENDING: ${{ vars.E2E_INCLUDE_PENDING }}
