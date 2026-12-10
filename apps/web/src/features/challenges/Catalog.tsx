@@ -2,16 +2,25 @@
 import { useRef } from "react";
 import { ChallengeCard } from "./ChallengeCard";
 import { useChallengesQuery } from "./queries";
+import { useUIStore } from "../../stores/uiStore";
 
 export function Catalog() {
   const heading = useRef<HTMLHeadingElement>(null);
 
+  const language = useUIStore(
+  (state) => state.language,
+  );
+
   const {
-    data: challenges = [],
+    data: allChallenges = [],
     isPending,
     isError,
     refetch,
   } = useChallengesQuery();
+
+  const challenges = allChallenges.filter(
+    (challenge) => challenge.language === language,
+  );
 
   function retry() {
     heading.current?.focus();

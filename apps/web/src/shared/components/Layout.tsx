@@ -1,7 +1,13 @@
 
 import { Link, Outlet } from "react-router-dom";
+import { useUIStore } from "../../stores/uiStore";
 
 export function Layout() {
+    const language = useUIStore((state) => state.language);
+
+    const setLanguage = useUIStore(
+    (state) => state.setLanguage,
+    );
   return (
     <>
       <a
@@ -31,14 +37,53 @@ export function Layout() {
             SkillCheck
           </Link>
 
-          <nav aria-label="Navegación principal">
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center rounded-[0.65rem] px-3 text-sm font-semibold text-primary hover:bg-surface"
+          
+        <nav
+        aria-label="Navegación principal"
+        className="flex flex-wrap items-center justify-end gap-2"
+        >
+        <Link
+            to="/"
+            className="inline-flex min-h-11 items-center rounded-[0.65rem] px-3 text-sm font-semibold text-primary hover:bg-surface"
+        >
+            Catálogo
+        </Link>
+
+        <div
+            className="inline-flex items-center gap-1 rounded-xl border border-lavender bg-surface p-1"
+            role="group"
+            aria-label="Idioma de los retos"
+        >
+            <button
+            type="button"
+            aria-label="Español"
+            aria-pressed={language === "ES"}
+            onClick={() => setLanguage("ES")}
+            className={`min-h-11 min-w-11 cursor-pointer rounded-lg px-2 text-sm font-semibold transition-colors ${
+                language === "ES"
+                ? "bg-primary text-white"
+                : "text-ink hover:bg-lavender"
+            }`}
             >
-              Catálogo
-            </Link>
-          </nav>
+            ES
+            </button>
+
+            <button
+            type="button"
+            aria-label="Inglés"
+            aria-pressed={language === "EN"}
+            onClick={() => setLanguage("EN")}
+            className={`min-h-11 min-w-11 cursor-pointer rounded-lg px-2 text-sm font-semibold transition-colors ${
+                language === "EN"
+                ? "bg-primary text-white"
+                : "text-ink hover:bg-lavender"
+            }`}
+            >
+            EN
+            </button>
+        </div>
+        </nav>
+
         </div>
       </header>
 
