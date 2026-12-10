@@ -40,4 +40,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Oral challenges record audio in the WebView (getUserMedia). Capacitor requests the runtime
+         permission when the page asks for the microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Not required, so devices without a microphone can still install the app and read results. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

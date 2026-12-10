@@ -55,7 +55,11 @@ function buildClient() {
   }
 
   const base = JSON.parse(readFileSync(configPath, "utf8"));
-  const csp = base.app.security.csp.replace("http://127.0.0.1:8081", endpoint.origin);
+  // WebSocket origin of the same API host: wss: for HTTPS ingress, ws: only for DEV loopback HTTP.
+  const socketOrigin = `${endpoint.protocol === "https:" ? "wss:" : "ws:"}//${endpoint.host}`;
+  const csp = base.app.security.csp
+    .replaceAll("ws://127.0.0.1:8081", socketOrigin)
+    .replaceAll("http://127.0.0.1:8081", endpoint.origin);
   const temporary = mkdtempSync(join(tmpdir(), "skillcheck-tauri-"));
   const overlay = join(temporary, "tauri.conf.json");
   try {
