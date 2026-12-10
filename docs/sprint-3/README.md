@@ -17,3 +17,7 @@ The path assignments and exceptions are listed in [CODEOWNERS](../../.github/COD
 - [Administrator verification](../workflow/SPRINT3_ADMIN_CHECK.md)
 - [QA evidence](../workflow/QA_EVIDENCE_TEMPLATE.md)
 - [PR checklist](../../.github/pull_request_template.md)
+
+## Local verification on 9 December 2026
+
+Integrated develop `2a116bb`. The repository check passed all 47 required files. The PR title validator accepted `docs(WP-112): record integration checks` and rejected `WP112 unchecked`. Actionlint validated the workflow. GitHub reviewer assignment, rulesets and environment approvals require administrator verification against the hosted repository.
