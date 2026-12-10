@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Catalog } from "./challenges/Catalog";
+import "./styles/theme.css";
 import "./styles.css";
 
 function SkillCheck() {
