@@ -43,7 +43,7 @@ evaluation/
 
 Observations:
 
-- **No `application/port/in` package exists.** Input ports are not modelled as interfaces: `AttemptController` calls the concrete `AttemptService`. Adding input-port interfaces is `PROPUESTO` only if a second driving adapter (for example a GraphQL or gRPC module) needs the same use cases.
+- **No `application/port/in` package.** Controllers call the application services directly (`AttemptController` → `AttemptService`). Input ports can be added later if needed, for example if a second driving adapter such as a Week 4 GraphQL or gRPC module reuses the same use cases (`PROPUESTO`).
 - `evaluation` has **no web adapter**. It is driven in-process by `AttemptAudioUploadedEvent` through `@EventListener` + `@Async("evaluationExecutor")` in `EvaluationService`.
 - `evaluation` depends on `attempt.domain` (`AttemptStatus`, `AttemptAudioUploadedEvent`, `AttemptStatusChangedEvent`). The `realtime` package consumes `AttemptStatusChangedEvent`. This is an accepted shared-kernel coupling inside one deployable.
 
@@ -62,9 +62,9 @@ grep -rnE "^import (org\.springframework|jakarta\.|org\.hibernate)" attempt/doma
 | Package | Framework imports found | Result |
 | --- | --- | --- |
 | `evaluation/domain` | none (only `java.*`) | Complies |
-| `attempt/domain` | `Attempt.java` imports `jakarta.persistence.Column`, `Entity`, `EnumType`, `Enumerated`, `Id`, `Table` | **Violation** |
+| `attempt/domain` | `Attempt.java` imports `jakarta.persistence.Column`, `Entity`, `EnumType`, `Enumerated`, `Id`, `Table` | Pragmatic deviation |
 
-**Finding for the backend owner (José):** `attempt/domain/Attempt.java` is annotated as a JPA `@Entity`, so the attempt domain model depends on `jakarta.persistence`. It works, but it couples the domain to the persistence technology. A possible remediation (`PROPUESTO`, not done in this task) is a separate `AttemptJpaEntity` inside `adapter/out/persistence` with a mapper, keeping `Attempt` a plain Java class. This document does not change the code.
+**Pragmatic deviation (suggestion for José, backend owner):** the attempt domain entity `attempt/domain/Attempt.java` is also the JPA entity (`@Entity`, `jakarta.persistence` annotations). This is a common trade-off that avoids a second class and the mapping code between them. The `evaluation` domain is framework-free. If the team wants strict hexagonal, a possible follow-up is to separate the domain model from a persistence entity in `adapter/out/persistence` (for example `AttemptJpaEntity` plus a mapper). This document does not change the code.
 
 The application layer (`AttemptService`, `EvaluationService`) uses Spring annotations (`@Service`, `@Transactional`, `@EventListener`, `@Async`, `@Scheduled`) and Spring Data paging types. This is accepted for the application layer in this project and does not break the domain rule.
 
@@ -149,7 +149,7 @@ Note: the service tests use Mockito mocks, not hand-written fake ports. `FakeSpe
 
 ## 7. Known limitations
 
-- Dependency-rule violation in `attempt/domain/Attempt.java` (Section 3).
-- No input-port interfaces (Section 2).
+- Pragmatic deviation: `attempt/domain/Attempt.java` is also the JPA entity (Section 3).
+- Controllers call the application services directly; input ports can be added later if needed (Section 2).
 - Status events are process-local; see [audio-flow.md](audio-flow.md#5-two-replica-websocket-limitation).
 - Persistence adapter for `evaluation` uses JDBC while `attempt` uses Spring Data JPA. Both target the same PostgreSQL schema (`apps/api/core/src/main/resources/db/migration`).

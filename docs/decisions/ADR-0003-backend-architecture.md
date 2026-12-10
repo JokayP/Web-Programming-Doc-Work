@@ -31,8 +31,8 @@ R02 requires a Java Spring Boot backend and R15 requires at least two architectu
 
 - **Positive:** AI and storage providers can be swapped by adding an adapter; domain logic (scoring 30/40/30, filler detection, rank) is tested without Spring; the code shows SOLID (dependency inversion), low coupling and KISS for R10.
 - **Negative:** two styles coexist in one codebase; more packages and interfaces; the rule must be checked in review because no automated architecture test (for example ArchUnit) exists yet.
-- **Known deviation:** `attempt/domain/Attempt.java` is a JPA `@Entity` and imports `jakarta.persistence`. This breaks rule 4 and is reported to the backend owner; remediation is a follow-up, not part of this ADR.
-- **Gap:** there are no input-port interfaces (`application/port/in`); controllers call services directly.
+- **Pragmatic deviation:** the attempt domain entity `attempt/domain/Attempt.java` is also the JPA entity (`jakarta.persistence` annotations). This is a common trade-off that reduces mapping code. The `evaluation` domain is framework-free. If the team wants strict hexagonal, a possible follow-up is to separate the domain model from a persistence entity in `adapter/out/persistence`; this is a suggestion for the backend owner, not part of this ADR.
+- **Input ports:** controllers call the application services directly; input ports (`application/port/in`) can be added later if needed.
 
 ## Evidence on `develop`
 
