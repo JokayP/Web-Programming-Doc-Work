@@ -15,6 +15,7 @@
     "@hookform/resolvers": "5.2.2",
     "@skillcheck/ui": "workspace:*",
     "@tanstack/react-query": "5.108.7",
+    "oidc-client-ts": "3.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.62.0",

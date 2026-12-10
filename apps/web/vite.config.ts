@@ -1,14 +1,23 @@
 
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { loadEnv } from "vite";
+import { mockProfilePlugin } from "./src/features/auth/mockProfilePlugin";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  if (command === "build" && (
+    env.VITE_AUTH_MODE === "mock" ||
+    (env.VITE_AUTH_MODE === "oidc" && (!env.VITE_OIDC_AUTHORITY || !env.VITE_OIDC_CLIENT_ID))
+  )) throw new Error("Production authentication requires an OIDC authority and client ID.");
+  return {
   base: "./",
 
   plugins: [
     react(),
     tailwindcss(),
+    ...(env.VITE_AUTH_MODE === "mock" ? [mockProfilePlugin()] : []),
   ],
 
   server: {
@@ -36,4 +45,5 @@ export default defineConfig({
       "./src/test/setup.ts",
     ],
   },
+  };
 });
