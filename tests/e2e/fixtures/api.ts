@@ -14,11 +14,11 @@ export async function mockCatalog(page: Page) {
 }
 export async function login(page: Page) {
   await page.route('**/api/v1/me', route => route.fulfill({json: {
-    id: 'learner', email: 'user@example.test', displayName: 'Demo', roles: ['USER'], entitlement: 'FREE',
+    id: 'learner', email: 'learner@example.test', displayName: 'Demo', roles: ['USER'], entitlement: 'FREE',
     preferences: { preferredLanguage: 'ES', audioRetentionDays: 7, weeklyReportOptIn: false }
   }}));
   await page.goto('/#/login');
-  await page.getByLabel('Correo electrónico').fill('user@example.test');
+  await page.getByLabel('Correo electrónico').fill('learner@example.test');
   await page.getByLabel('Contraseña').fill('synthetic-test');
   await page.getByRole('button', {name:'Iniciar sesión'}).click();
   await expect(page).not.toHaveURL(/#\/login$/);

@@ -6,6 +6,6 @@ test('review required offers another recording @pending-ui', async ({page}) => {
   await page.goto('/#/intentos/'+attempt.id);
   await expect(page.getByRole('heading',{name:'Resultados'})).toBeVisible();
   await expect(page.getByText('No pudimos evaluar tu audio')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Repetir'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Repetir'})).toHaveAttribute('href', /retos\/intro\/grabar$/);
   await expect(page.getByRole('progressbar',{name:'Puntaje total'})).toHaveCount(0);
 });

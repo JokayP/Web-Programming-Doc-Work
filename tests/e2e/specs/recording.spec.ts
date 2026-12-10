@@ -26,12 +26,14 @@ test('retries audio for the same attempt @pending-ui', async ({page}) => {
   });
   await page.route('**/attempts/' + attempt.id + '/audio', route => ++uploads === 1
     ? route.abort('failed') : route.fulfill({status:202,json:{id:attempt.id,status:'UPLOADED'}}));
-  await page.route('**/attempts/' + attempt.id, route => route.fulfill({json:{...attempt,status:'PROCESSING'}}));
+  await page.route('**/attempts/' + attempt.id, route => route.fulfill({json:{...attempt,status:uploads >= 2 ? 'PROCESSING' : 'CREATED'}}));
   await page.getByRole('checkbox',{name:consent}).check();
   await page.getByRole('button',{name:'Permitir micrófono'}).click();
   await page.clock.install();
   await page.getByRole('button',{name:'Comenzar a grabar'}).click();
   await expect(page.getByRole('timer',{name:'Tiempo restante'})).toBeVisible();
+  // Let the native MediaRecorder collect audio before advancing the page clock.
+  await expect(page.getByRole('timer',{name:'Tiempo restante'})).not.toHaveText('01:15');
   await page.clock.fastForward(61000);
   await page.getByRole('button',{name:'Detener grabación'}).click();
   await page.getByRole('button',{name:'Enviar grabación'}).click();
