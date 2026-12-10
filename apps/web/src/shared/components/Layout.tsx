@@ -37,7 +37,7 @@ export function Layout() {
             SkillCheck
           </Link>
 
-          
+
         <nav
         aria-label="Navegación principal"
         className="flex flex-wrap items-center justify-end gap-2"
