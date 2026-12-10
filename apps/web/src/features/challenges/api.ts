@@ -37,3 +37,23 @@ export async function fetchChallenges(
   return payload;
 }
 
+
+export async function fetchChallenge(
+  id: string,
+  signal: AbortSignal,
+): Promise<Challenge> {
+  const payload = await apiFetch<unknown>(
+    `/challenges/${encodeURIComponent(id)}`,
+    { signal },
+  );
+
+  if (!isChallenge(payload)) {
+    throw new Error(
+      "Challenge API returned an invalid challenge",
+    );
+  }
+
+  return payload;
+}
+
+

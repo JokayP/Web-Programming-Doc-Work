@@ -1,52 +1,39 @@
-import { useEffect, useRef, useState } from "react";
-import { fetchChallenges, type Challenge } from "./api";
+
+import { useRef } from "react";
 import { ChallengeCard } from "./ChallengeCard";
-
-type CatalogState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; challenges: Challenge[] };
-
-function catalogStatus(state: CatalogState): string {
-  if (state.status === "loading") return "Cargando retos…";
-  if (state.status === "error") return "";
-
-  const count = state.challenges.length;
-  return count === 1 ? "1 reto disponible" : `${count} retos disponibles`;
-}
+import { useChallengesQuery } from "./queries";
 
 export function Catalog() {
-  const [request, setRequest] = useState(0);
-  const [state, setState] = useState<CatalogState>({ status: "loading" });
   const heading = useRef<HTMLHeadingElement>(null);
 
-  
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-
-    void fetchChallenges(controller.signal)
-      .then((challenges) => {
-        if (active) setState({ status: "ready", challenges });
-      })
-      .catch(() => {
-        if (active) setState({ status: "error" });
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [request]);
-
+  const {
+    data: challenges = [],
+    isPending,
+    isError,
+    refetch,
+  } = useChallengesQuery();
 
   function retry() {
     heading.current?.focus();
-    setState({ status: "loading" });
-    setRequest((previous) => previous + 1);
+    void refetch();
   }
 
-  
+  function catalogStatus(): string {
+    if (isPending) {
+      return "Cargando retos…";
+    }
+
+    if (isError) {
+      return "";
+    }
+
+    const count = challenges.length;
+
+    return count === 1
+      ? "1 reto disponible"
+      : `${count} retos disponibles`;
+  }
+
   return (
     <section
       className="mt-[clamp(1.8rem,5vw,3.5rem)]"
@@ -66,11 +53,11 @@ export function Catalog() {
           className="text-[0.92rem] leading-normal text-[#4f5c73]"
           role="status"
         >
-          {catalogStatus(state)}
+          {catalogStatus()}
         </p>
       </div>
 
-      {state.status === "loading" && (
+      {isPending && (
         <div
           className="grid min-h-36 place-items-center rounded-2xl border border-[#dce2ee] bg-white p-5"
           aria-hidden="true"
@@ -79,12 +66,13 @@ export function Catalog() {
         </div>
       )}
 
-      {state.status === "error" && (
+      {isError && (
         <div className="grid min-h-36 place-content-center justify-items-center gap-3 rounded-2xl border border-[#dce2ee] bg-white p-5 text-center">
           <div role="alert">
             <h3 className="text-lg font-semibold text-ink">
               No pudimos cargar los retos
             </h3>
+
             <p className="mt-2 text-sm text-[#4f5c73]">
               Verifica tu conexión e inténtalo de nuevo.
             </p>
@@ -100,8 +88,9 @@ export function Catalog() {
         </div>
       )}
 
-      {state.status === "ready" &&
-        (state.challenges.length === 0 ? (
+      {!isPending &&
+        !isError &&
+        (challenges.length === 0 ? (
           <div className="grid min-h-36 place-content-center justify-items-center gap-3 rounded-2xl border border-[#dce2ee] bg-white p-5 text-center">
             <h3 className="text-lg font-semibold text-ink">
               Aún no hay retos disponibles
@@ -116,7 +105,7 @@ export function Catalog() {
             className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[38.01rem]:grid-cols-2 min-[62.01rem]:grid-cols-3"
             role="list"
           >
-            {state.challenges.map((challenge) => (
+            {challenges.map((challenge) => (
               <li key={challenge.id}>
                 <ChallengeCard challenge={challenge} />
               </li>
@@ -126,4 +115,3 @@ export function Catalog() {
     </section>
   );
 }
-
