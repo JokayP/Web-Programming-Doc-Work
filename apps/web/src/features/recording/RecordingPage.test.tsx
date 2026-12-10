@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "../../shared/api/http";
@@ -9,7 +10,7 @@ vi.mock("../challenges/queries", () => ({ useChallengeQuery: mockQuery }));
 
 function openPage() {
   const router = createMemoryRouter([{ path: "/retos/:challengeId/grabar", element: <RecordingPage /> }, { path: "/", element: <p>Catalog</p> }], { initialEntries: ["/retos/test/grabar"] });
-  render(<RouterProvider router={router} />);
+  render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
 }
 
 beforeEach(() => mockQuery.mockReset());

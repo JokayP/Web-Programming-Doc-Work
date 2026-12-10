@@ -25,6 +25,10 @@ export default defineConfig(({ command, mode }) => {
     strictPort: true,
 
     proxy: {
+      "/ws/attempts": {
+        target: "ws://127.0.0.1:8081",
+        ws: true,
+      },
       "/api/v1": {
         target: "http://127.0.0.1:8081",
         changeOrigin: true,
