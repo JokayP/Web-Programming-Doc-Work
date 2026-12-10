@@ -37,7 +37,21 @@ export function setTokenGetter(getter: TokenGetter): void {
   tokenGetter = getter;
 }
 
+interface SessionTransport {
+  token: TokenGetter;
+  renew: TokenGetter;
+  signal: () => AbortSignal;
+  mock: boolean;
+}
+let sessionTransport: SessionTransport | undefined;
+export function configureSession(transport?: SessionTransport) { sessionTransport = transport; }
+export function getSessionSignal() { return sessionTransport?.signal(); }
+export async function getSessionToken() { return (sessionTransport?.token ?? tokenGetter)(); }
+export function protectedApiUrl(path: string) {
+  return sessionTransport?.mock ? `/mock-session/api/v1${path}` : getApiUrl(path);
+}
 export interface ApiFetchOptions {
+  idempotencyKey?: string;
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
@@ -75,10 +89,14 @@ export async function apiFetch<T>(
   const {
     method = "GET",
     body,
-    signal,
+    signal: requestSignal,
     auth = false,
   } = options;
 
+  const transport = auth ? sessionTransport : undefined;
+  const sessionSignal = transport?.signal();
+  const signal = requestSignal && sessionSignal ? AbortSignal.any([requestSignal, sessionSignal]) :
+    requestSignal ?? sessionSignal;
   const controller = new AbortController();
   let timedOut = false;
 
@@ -103,7 +121,7 @@ export async function apiFetch<T>(
     };
 
     if (auth) {
-      const token = await tokenGetter();
+      const token = await getSessionToken();
 
       if (!token) {
         throw new ApiClientError(401, "Authentication required");
@@ -116,13 +134,27 @@ export async function apiFetch<T>(
       headers["Content-Type"] = "application/json";
     }
 
-    const response = await fetch(getApiUrl(path), {
+    if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
+    const send = () => fetch(auth && transport?.mock ? `/mock-session/api/v1${path}` : getApiUrl(path), {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: "omit",
       signal: controller.signal,
     });
+
+    controller.signal.throwIfAborted();
+    let response = await send();
+    if (response.status === 401 && transport) {
+      controller.signal.throwIfAborted();
+      const latest = await transport.token();
+      const token = latest && headers.Authorization !== `Bearer ${latest}` ? latest : await transport.renew();
+      if (token && method === "GET") {
+        controller.signal.throwIfAborted();
+        headers.Authorization = `Bearer ${token}`;
+        response = await send();
+      }
+    }
 
     if (!response.ok) {
       const payload: unknown = await response.json().catch(() => null);

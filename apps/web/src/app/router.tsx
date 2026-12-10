@@ -1,5 +1,10 @@
 
 import { createHashRouter } from "react-router-dom";
+import { LoginPage } from "../features/auth/LoginPage";
+import { RegisterPage } from "../features/auth/RegisterPage";
+import { ProfilePage } from "../features/auth/ProfilePage";
+import { ProtectedRoute } from "../features/auth/ProtectedRoute";
+import { RoleRoute } from "../features/auth/RoleRoute";
 import { Layout } from "../shared/components/Layout";
 import { NotFound } from "../shared/components/NotFound";
 import { CatalogPage } from "../features/challenges/CatalogPage";
@@ -30,6 +35,9 @@ export const router = createHashRouter([
         index: true,
         element: <CatalogPage />,
       },
+      { path: "login", element: <LoginPage /> },
+      { path: "registro", element: <RegisterPage /> },
+      { element: <ProtectedRoute />, children: [
       {
         path: "retos/:challengeId/grabar",
         element: <RecordingPage />,
@@ -42,26 +50,20 @@ export const router = createHashRouter([
         path: "historial",
         element: <PlaceholderPage title="Historial" />,
       },
-      {
-        path: "login",
-        element: <PlaceholderPage title="Iniciar sesión" />,
-      },
-      {
-        path: "registro",
-        element: <PlaceholderPage title="Registro" />,
-      },
+
       {
         path: "perfil",
-        element: <PlaceholderPage title="Perfil" />,
+        element: <ProfilePage />,
       },
       {
-        path: "admin/retos",
-        element: <PlaceholderPage title="Administrar retos" />,
+        element: <RoleRoute role="ADMIN" />,
+        children: [{ path: "admin/retos", element: <PlaceholderPage title="Administrar retos" /> }],
       },
       {
         path: "panel",
         element: <PlaceholderPage title="Panel" />,
       },
+      ] },
       {
         path: "*",
         element: <NotFound />,

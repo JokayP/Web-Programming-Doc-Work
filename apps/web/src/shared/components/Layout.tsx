@@ -1,8 +1,10 @@
 
 import { Link, Outlet } from "react-router-dom";
+import { useAuthStore } from "../../features/auth/authStore";
 import { useUIStore } from "../../stores/uiStore";
 
 export function Layout() {
+    const { user, signOut } = useAuthStore();
     const language = useUIStore((state) => state.language);
 
     const setLanguage = useUIStore(
@@ -49,6 +51,13 @@ export function Layout() {
             Catálogo
         </Link>
 
+        {user ? <>
+          <Link to="/panel">Panel</Link>
+          <Link to="/historial">Historial</Link>
+          <Link to="/perfil">Perfil</Link>
+          {user.roles.includes("ADMIN") && <Link to="/admin/retos">Administrar retos</Link>}
+          <button type="button" onClick={() => void signOut().catch(() => undefined)}>Cerrar sesión</button>
+        </> : <Link to="/login">Iniciar sesión</Link>}
         <div
             className="inline-flex items-center gap-1 rounded-xl border border-lavender bg-surface p-1"
             role="group"
