@@ -171,7 +171,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "select rank,sum(attempts)::float as attempts from bi.v_rank_distribution group by rank order by min(array_position(array['Iron','Bronze','Silver','Gold','Platinum','Diamond'],rank::text))"
+          "rawSql": "select rank,sum(attempts)::float as attempts from bi.v_rank_distribution group by rank order by min(array_position(array['IRON','BRONZE','SILVER','GOLD','PLATINUM','DIAMOND'],rank::text))"
         }
       ]
     }
