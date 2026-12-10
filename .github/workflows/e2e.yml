@@ -1,0 +1,34 @@
+name: Browser tests
+on:
+  pull_request:
+    branches: [develop, qa]
+permissions:
+  contents: read
+jobs:
+  browser:
+    # Playwright 1.58 does not ship a Chromium build for Ubuntu 26.04 yet, so the
+    # moving ubuntu-latest label breaks "playwright install". Pin a supported LTS
+    # image and revisit once Playwright supports 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      E2E_INCLUDE_PENDING: ${{ vars.E2E_INCLUDE_PENDING }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/demo.mjs start
+      - run: pnpm --filter @skillcheck/tests exec playwright install --with-deps chromium
+      - run: pnpm --filter @skillcheck/tests e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: |
+            tests/playwright-report/
+            tests/test-results/
+      - run: node scripts/demo.mjs stop
+        if: always()
