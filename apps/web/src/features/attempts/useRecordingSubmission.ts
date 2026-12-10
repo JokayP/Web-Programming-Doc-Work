@@ -34,6 +34,7 @@ export function useRecordingSubmission(challengeId: string) {
         setProgress(0);
         await upload.mutateAsync({ id, recording, signal: request.signal, onProgress: setProgress });
       }
+      request.signal.throwIfAborted();
       void queries.invalidateQueries({ queryKey: ["attempts"] });
       void queries.invalidateQueries({ queryKey: ["dashboard"] });
       current.current = null;
