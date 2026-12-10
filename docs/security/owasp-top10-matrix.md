@@ -4,14 +4,14 @@ The instructor's implementation assignment identifies these controls as SEG-01 t
 
 | Instructor control / sprint ID | OWASP Top 10 risk (2025) | Planned implementation or existing class | Verifiable test or specification | State |
 | --- | --- | --- | --- | --- |
-| SEG-01 / MON-01 · Validate input on the server | A05 Injection | Challenge request constraints and WP-96 upload validation | Reject a missing challenge ID and unsupported audio type before persistence. | PLANIFICADO |
-| SEG-02 / MON-02 · Authenticate requests | A07 Authentication Failures | WP-94 core resource server and WP-104 Keycloak realm | Expired and wrong-audience test credentials receive 401. | PLANIFICADO |
-| SEG-03 / MON-03 · Enforce authorization | A01 Broken Access Control | WP-96 owner-scoped attempts and WP-94 role mapping | A second synthetic USER cannot read the first user's attempt. USER cannot administer challenges. | PLANIFICADO |
-| SEG-04 / MON-04 · Prevent injection | A05 Injection | Core challenge search repository parameter binding | Exercise parameterized search with punctuation and verify literal filtering. | PLANIFICADO |
-| SEG-05 / MON-05 · Protect private data and secrets | A04 Cryptographic Failures | WP-96 private audio storage and WP-98 externalized webhook signing key | Verify private storage permissions and that an invalid signature cannot change entitlement. | PLANIFICADO |
+| SEG-01 / MON-01 · Validate input on the server | A05 Injection | Challenge request constraints and AttemptService upload validation | ChallengeControllerTest.createRejectsInvalidDurationWithFieldErrors and AttemptServiceTest.rejectsAnUnsupportedSignature | VERIFICADO (named cases) |
+| SEG-02 / MON-02 · Authenticate requests | A07 Authentication Failures | JwtDecoderConfig and the WP-104 local realm | JwtAudienceValidatorTest.rejectsTokenWithAnotherAudience; SecurityConfigTest.adminEndpointWithoutTokenReturns401Json; three k6 attempts authenticated through Keycloak PKCE | VERIFICADO (local realm and named cases) |
+| SEG-03 / MON-03 · Enforce authorization | A01 Broken Access Control | WP-96 owner-scoped attempts and WP-94 role mapping | AttemptServiceTest.cannotReadSomeoneElsesAttempt and SecurityConfigTest.userRoleCannotCreateChallenges | VERIFICADO (ownership and role checks) |
+| SEG-04 / MON-04 · Prevent injection | A05 Injection | ChallengeSpecifications builds Criteria API predicates and escapes LIKE wildcards | On a seeded catalog, an empty search returned five rows; literal percent and underscore each returned zero. | VERIFICADO (catalog search) |
+| SEG-05 / MON-05 · Protect private data and secrets | A04 Cryptographic Failures | LocalAudioStorageAdapter and WP-98 webhook signature validation | LocalAudioStorageAdapterTest.storesAndDeletesInsideTheBaseDirectory and BillingWebhookControllerTest.invalidSignatureReturnsGeneric400 passed. Deployment storage permissions still need review. | IMPLEMENTADO (deployment evidence pending) |
 | SEG-06 / MON-06 · Handle errors without internal details | A10 Mishandling of Exceptional Conditions | Core GlobalExceptionHandler | ChallengeControllerTest.databaseFailureReturnsControlledJsonErrorWithoutStackTrace | VERIFICADO (local Java tests) |
 | SEG-07 / MON-07 · Secure browser/API interactions | A02 Security Misconfiguration | GatewayCorsConfiguration handles exact origins. WP-105 adds browser security headers. | GatewayRoutingTest.rejectsUnlistedOrigin and permitsConfiguredCapacitorPreflightWithoutCredentials. Cookie/CSRF decisions and headers require separate evidence. | VERIFICADO (exact CORS only) |
-| SEG-08 / MON-08 · Review vulnerable dependencies | A03 Software Supply Chain Failures | WP-113 dependency scans and decision log | Attach OSV and pnpm reports for the reviewed commit and record triage. | PLANIFICADO |
+| SEG-08 / MON-08 · Review vulnerable dependencies | A03 Software Supply Chain Failures | WP-113 inventory scans and decision register | pnpm audit, OSV and Trivy SBOM scans completed for the integrated dependencies. HIGH gate blocked; review and image scans remain open. | VERIFICADO (inventory review) |
 
 Related issues: [WP-94](https://uce-group-webprogramming.atlassian.net/browse/WP-94), [WP-96](https://uce-group-webprogramming.atlassian.net/browse/WP-96), [WP-98](https://uce-group-webprogramming.atlassian.net/browse/WP-98), [WP-104](https://uce-group-webprogramming.atlassian.net/browse/WP-104), [WP-105](https://uce-group-webprogramming.atlassian.net/browse/WP-105). Record the commit, test results and environment before changing a control to VERIFICADO.
 
@@ -87,4 +87,4 @@ jq -e 'any(.components[]; .name == "spring-core")' security-results/maven.cdx.js
 
 Record findings in the [dependency review register](dependency-review.md).
 
-Local evidence, 8 December 2026, application baseline b9e4fd0. Maven verify passed 12 core and 4 gateway tests, including the named error and origin cases. No QA or production run is recorded.
+Local evidence, 9 December 2026, application baseline `2a116bb`. Maven verify passed all 141 core and 16 gateway tests. These states describe local coverage. Browser security headers at the container ingress, final images, QA and production require environment-specific evidence.

@@ -32,3 +32,7 @@ Local reproduction after generating the inventories:
 trivy sbom --scanners vuln --severity HIGH,CRITICAL --format json --output trivy-pnpm.json pnpm.cdx.json
 trivy sbom --scanners vuln --severity HIGH,CRITICAL --format json --output trivy-maven.json maven.cdx.json
 ```
+
+### Integrated baseline, 9 December 2026
+
+Rechecked develop `2a116bb` with the WP-113 workflow policy. pnpm audit returned 1 moderate, 23 high and 1 critical. OSV scanned the application lockfile, Maven manifests and resolved Maven inventory; the HIGH threshold exited 1. Trivy with the locally cached advisory database reported 23 high and 1 critical on the pnpm SBOM, and 13 high and 11 critical on the Maven SBOM. These inventory records may overlap. Existing web, mobile, core and gateway triage assignments remain open. No risk was accepted. Gitleaks reported zero matches in the 51 commits it scanned on the integration checkout. Final-image Trivy scans and a hosted CI run remain pending.
