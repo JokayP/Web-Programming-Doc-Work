@@ -27,6 +27,10 @@ Report evidence in Jira with the exact commit and environment. Never mark a test
 
 ## Sprint 3 browser tests
 
+Verified locally on 9 December 2026 against develop `2a116bb`. With the reconciled lockfile, `pnpm install --frozen-lockfile` succeeded. The active suite passed 8/8 in 5.3 seconds against the React app and native Spring gateway. The other 22 project/case combinations await the frontend screens. The run used installed Chromium via E2E_CHROMIUM_PATH and generated `tests/playwright-report/index.html`.
+
 With Node 24 and the repository pnpm version, run `pnpm install --frozen-lockfile`, `node scripts/demo.mjs start` and `pnpm --filter @skillcheck/tests exec playwright install chromium`. Run `pnpm --filter @skillcheck/tests e2e` and open the report with `pnpm --filter @skillcheck/tests e2e:report`. Stop the stack with `node scripts/demo.mjs stop`.
 
 The catalog uses the running API. The retry case intercepts the catalog request. The suite checks desktop Chromium and Pixel 7 emulation, including serious/critical axe findings in both color schemes. E2E_BASE_URL overrides the default local web origin. E2E_INCLUDE_PENDING=1 enables the hash-route contracts for the upcoming recording, results, history, login and dashboard screens. They assume the development mock authentication mode. The microphone fixture contains a generated 75-second tone.
+
+The separate workspace-wide `pnpm check` reached the desktop package and stopped because Cargo was unavailable on the local Windows host.
