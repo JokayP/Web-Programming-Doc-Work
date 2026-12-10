@@ -20,10 +20,10 @@ export function Catalog() {
   const [state, setState] = useState<CatalogState>({ status: "loading" });
   const heading = useRef<HTMLHeadingElement>(null);
 
+  
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    const timeout = window.setTimeout(() => controller.abort(), 15_000);
 
     void fetchChallenges(controller.signal)
       .then((challenges) => {
@@ -31,15 +31,14 @@ export function Catalog() {
       })
       .catch(() => {
         if (active) setState({ status: "error" });
-      })
-      .finally(() => window.clearTimeout(timeout));
+      });
 
     return () => {
       active = false;
-      window.clearTimeout(timeout);
       controller.abort();
     };
   }, [request]);
+
 
   function retry() {
     heading.current?.focus();
