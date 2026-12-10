@@ -1,5 +1,6 @@
 
 import { useId } from "react";
+import { Link } from "react-router-dom";
 import type { Challenge } from "./api";
 
 export function ChallengeCard({ challenge }: { challenge: Challenge }) {
@@ -36,8 +37,9 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
           <dt className="text-[0.79rem] text-[#4f5c73]">
             Idioma
           </dt>
+
           <dd className="mt-1 text-sm font-semibold text-ink">
-            Español
+            {challenge.language === "ES" ? "Español" : "Inglés"}
           </dd>
         </div>
 
@@ -45,6 +47,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
           <dt className="text-[0.79rem] text-[#4f5c73]">
             Duración
           </dt>
+
           <dd className="mt-1 text-sm font-semibold text-ink">
             <time dateTime={`PT${challenge.durationSeconds}S`}>
               {challenge.durationSeconds} segundos
@@ -52,6 +55,13 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
           </dd>
         </div>
       </dl>
+
+      <Link
+        to={`/retos/${encodeURIComponent(challenge.id)}/grabar`}
+        className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink"
+      >
+        Practicar
+      </Link>
     </article>
   );
 }

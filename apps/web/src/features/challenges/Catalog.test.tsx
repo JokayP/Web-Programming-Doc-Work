@@ -33,6 +33,11 @@ describe("challenge catalog", () => {
 
     resolveResponse(Response.json([challenge]));
     const card = await screen.findByRole("article", { name: challenge.title });
+    expect(
+      within(card)
+        .getByRole("link", { name: "Practicar" })
+        .getAttribute("href"),
+    ).toBe(`/retos/${challenge.id}/grabar`);
     expect(within(card).getByText(challenge.description)).toBeTruthy();
     expect(within(card).getByText("Español").textContent).toBe("Español");
     expect(within(card).getByText("75 segundos").getAttribute("datetime")).toBe("PT75S");
