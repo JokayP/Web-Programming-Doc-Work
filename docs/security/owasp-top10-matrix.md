@@ -17,7 +17,7 @@ Related issues: [WP-94](https://uce-group-webprogramming.atlassian.net/browse/WP
 
 ## How to run the scans locally
 
-Use Bash from the repository root with Docker, jq, Python 3, Java 21, Maven, Node 24 and the repository's pnpm version. SECURITY_FAIL_ON accepts HIGH (default, CVSS ≥7) or CRITICAL (≥9). Unscored OSV findings need manual review. Secret matches always fail. The SBOM job checks inventory completeness. pnpm audit supplies a separate report.
+Use Bash from the repository root with Docker, jq, Python 3, Java 21, Maven, Node 24 and the repository's pnpm version. SECURITY_FAIL_ON accepts HIGH (default, CVSS ≥7) or CRITICAL (≥9). Unscored OSV findings need manual review. Secret matches always fail. The SBOM job checks inventory completeness. pnpm audit supplies a separate report. Accepted risks are listed in `osv-exceptions.json` and `trivy-ignore.yaml`; each record carries an expiry date, after which the gate fails again.
 
 ### Git history
 
@@ -36,9 +36,12 @@ cp apps/api/target/bom.json security-results/maven.cdx.json
 awk '/^---[[:space:]]*$/ { doc++; next } doc >= 2 {print}' pnpm-lock.yaml > security-results/pnpm-lock.yaml
 if ! test -s security-results/pnpm-lock.yaml; then cp pnpm-lock.yaml security-results/pnpm-lock.yaml; fi
 status=0
+# The aggregate BOM is the resolved inventory: it applies the version overrides
+# in apps/api/pom.xml. Scanning the raw POMs re-resolves the Spring Boot parent
+# BOM and reports patch levels the build no longer produces.
 docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/google/osv-scanner:v2.7.1 \
-  scan source --format json -L security-results/pnpm-lock.yaml -L apps/api/pom.xml \
-  -L apps/api/core/pom.xml -L apps/api/gateway/pom.xml -L security-results/maven.cdx.json > security-results/osv.json || status=$?
+  scan source --format json -L security-results/pnpm-lock.yaml \
+  -L security-results/maven.cdx.json > security-results/osv.json || status=$?
 case "$status" in 0|1) ;; *) exit "$status";; esac
 python3 docs/security/check-osv.py security-results/osv.json "$status"
 ```
@@ -69,8 +72,12 @@ case "$IMAGE" in
   *) exit 2 ;;
 esac
 docker save "skillcheck-$IMAGE:ci" -o "$RUNNER_TEMP/$IMAGE.tar"
-docker run --rm -v "$RUNNER_TEMP/$IMAGE.tar:/image.tar:ro" aquasec/trivy:0.77.0 \
-  image --input /image.tar --scanners vuln --severity "$levels" --exit-code 1
+docker run --rm \
+  -v "$RUNNER_TEMP/$IMAGE.tar:/image.tar:ro" \
+  -v "$PWD/docs/security/trivy-ignore.yaml:/policy/trivy-ignore.yaml:ro" \
+  aquasec/trivy:0.77.0 \
+  image --input /image.tar --scanners vuln --severity "$levels" --exit-code 1 \
+  --ignorefile /policy/trivy-ignore.yaml
 ```
 
 ### CycloneDX inventories

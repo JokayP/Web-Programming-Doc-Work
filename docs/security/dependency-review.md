@@ -49,7 +49,7 @@ The first hosted run ([48531884739](https://github.com/Web-Programming-uce/Web-P
 | --- | --- |
 | Maven parent (`apps/api/pom.xml`) | tomcat 10.1.63, netty 4.1.139.Final, jackson 2.21.9, postgresql 42.7.15, bcprov-jdk18on 1.87 |
 | pnpm (`pnpm-workspace.yaml`) | overrides `cross-spawn ^7.1.2` and `tar ^8.1.7`, lockfile regenerated |
-| Images | `apk upgrade --no-cache` in the three runtime stages |
+| Images | `nginx:1.28-alpine` → `nginx:1.30-alpine` (the 1.28 tag no longer receives Alpine fixes: nginx 1.28.3-r1 remained with 5 CRITICAL and 9 HIGH advisories fixed only from -r8) and `apk upgrade --no-cache` in the three runtime stages |
 | OSV job | scans the resolved CycloneDX BOM and the lockfile instead of re-resolving the POMs, which reported patch levels the build no longer produces |
 | Gate | `docs/security/osv-exceptions.json` and `docs/security/trivy-ignore.yaml` enforce the accepted risks above and fail once an entry expires |
 
