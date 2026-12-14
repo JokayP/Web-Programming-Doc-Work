@@ -1,0 +1,76 @@
+name: Rendering lab
+
+on:
+  pull_request:
+    paths:
+      - "apps/rendering-lab/**"
+      - ".github/workflows/rendering-lab.yml"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+  push:
+    branches: [develop, qa, main]
+    paths:
+      - "apps/rendering-lab/**"
+      - ".github/workflows/rendering-lab.yml"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rendering-lab-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server-build:
+    name: Lint, typecheck and server build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir apps/rendering-lab run lint
+      - run: pnpm --dir apps/rendering-lab run typecheck
+      - name: Server build
+        env:
+          RENDERING_MODE: server
+        run: pnpm --dir apps/rendering-lab run build
+      - name: Record build output
+        run: |
+          {
+            echo '### Server build'
+            echo '```'
+            cat apps/rendering-lab/.next/build-manifest.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  export-build:
+    name: Static export build
+    runs-on: ubuntu-latest
+    needs: server-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Export build
+        env:
+          RENDERING_MODE: export
+          NEXT_PUBLIC_DEMO_API_URL: http://localhost:4010
+        run: pnpm --dir apps/rendering-lab run build
+      - name: Require exported HTML
+        run: test -f apps/rendering-lab/out/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rendering-lab-static
+          path: apps/rendering-lab/out/
+          if-no-files-found: error
