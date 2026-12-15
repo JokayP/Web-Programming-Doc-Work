@@ -70,6 +70,8 @@ jobs:
       - name: Require exported HTML
         run: |
           test -f apps/rendering-lab/out/index.html
+          test -f apps/rendering-lab/out/csr/index.html
+          test -f apps/rendering-lab/out/isr/first/index.html
           for slug in \
             server-rendering-happens-on-every-request \
             static-generation-happens-once-at-build-time \
