@@ -1,40 +1,50 @@
+import Link from "next/link";
+
+import { getArticlesAtBuildTime } from "@/lib/articles";
+
 const routes = [
   {
     path: "/ssr/headers",
     mode: "SSR",
     runtime: "Server, per request",
     implementedBy: "SK-102",
+    href: "/ssr/headers",
   },
   {
     path: "/ssg/[slug]",
     mode: "SSG",
     runtime: "Build time",
     implementedBy: "SK-102",
+    href: null,
   },
   {
     path: "/isr/[id]",
     mode: "ISR",
     runtime: "Server, revalidated",
     implementedBy: "SK-103",
+    href: null,
   },
   {
     path: "/csr",
     mode: "CSR",
     runtime: "Browser",
     implementedBy: "SK-103",
+    href: null,
   },
   {
     path: "/legacy/gssp",
     mode: "SSR (Pages Router)",
     runtime: "Server, per request",
     implementedBy: "SK-104",
+    href: null,
   },
 ];
 
 export const dynamic = "force-static";
 
-export default function HomePage() {
+export default async function HomePage() {
   const renderingMode = process.env.RENDERING_MODE ?? "server";
+  const { articles, error } = await getArticlesAtBuildTime();
 
   return (
     <>
@@ -57,7 +67,13 @@ export default function HomePage() {
           {routes.map((route) => (
             <tr key={route.path}>
               <td>
-                <code>{route.path}</code>
+                {route.href ? (
+                  <Link href={route.href}>
+                    <code>{route.path}</code>
+                  </Link>
+                ) : (
+                  <code>{route.path}</code>
+                )}
               </td>
               <td>{route.mode}</td>
               <td>{route.runtime}</td>
@@ -67,17 +83,41 @@ export default function HomePage() {
         </tbody>
       </table>
 
+      <h2>Static pages generated from the demo API</h2>
+      <p>
+        <code>generateStaticParams</code> read {articles.length} slugs while the
+        build ran (source: <code>{articles[0]?.source ?? "none"}</code>). Each
+        page below was rendered once, then served as a file.
+      </p>
+      <ul className="links">
+        {articles.map((article) => (
+          <li key={article.slug}>
+            <Link href={`/ssg/${article.slug}`}>{article.title}</Link>{" "}
+            <span className="meta">
+              · <code>{article.slug}</code>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {error ? (
+        <p className="notice">
+          Demo API note: {error}. The fallback list kept the build independent
+          from a running service.
+        </p>
+      ) : null}
+
       <h2>Demo API</h2>
       <p>
         The lab reads and mutates its own data through{" "}
-        <code>demo-api/server.mjs</code>:{" "}
-        <code>GET /api/tips</code>, <code>POST /api/tips</code> and{" "}
-        <code>DELETE /api/tips/:id</code>. It is independent from the SkillCheck
-        backend and exists only to make the rendering differences observable.
+        <code>demo-api/server.mjs</code>: <code>GET /api/tips</code>,{" "}
+        <code>POST /api/tips</code> and <code>DELETE /api/tips/:id</code>. It is
+        independent from the SkillCheck backend and exists only to make the
+        rendering differences observable.
       </p>
       <p>
-        <span className="badge">Scaffold</span> Routes are added by SK-102 to
-        SK-104; this page only documents the plan.
+        <span className="badge">Implemented</span> SK-102 adds{" "}
+        <code>/ssr/headers</code> and <code>/ssg/[slug]</code>; SK-103 and SK-104
+        add the remaining routes.
       </p>
     </>
   );

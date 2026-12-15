@@ -68,7 +68,15 @@ jobs:
           NEXT_PUBLIC_DEMO_API_URL: http://localhost:4010
         run: pnpm --dir apps/rendering-lab run build
       - name: Require exported HTML
-        run: test -f apps/rendering-lab/out/index.html
+        run: |
+          test -f apps/rendering-lab/out/index.html
+          for slug in \
+            server-rendering-happens-on-every-request \
+            static-generation-happens-once-at-build-time \
+            incremental-regeneration-happens-in-the-background; do
+            test -f "apps/rendering-lab/out/ssg/$slug/index.html"
+          done
+          test -f apps/rendering-lab/out/ssr/headers/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: rendering-lab-static
