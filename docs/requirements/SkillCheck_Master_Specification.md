@@ -442,7 +442,7 @@ Alerts cover failed analysis jobs, elevated error rates, gateway 5xx, failed web
 | ADR-0010 Evaluation rubric | Weights fixed 30/40/30; scoring subscale formula piloted and calibrated | Product Owner / AI reviewer |
 | ADR-0011 Payment demonstration | Stripe test-mode only, simulated entitlement, no real revenue | Product Owner / legal reviewer |
 
-**ADR availability.** Use four digits for decision identifiers. [ADR-0001](../decisions/ADR-0001-proposed-architecture-and-workflow.md) records the accepted collaboration agreement. ADR-0003 through ADR-0007 were checked and have no versioned files at the baseline. They remain pending architecture deliverables. The other reserved entries also await a versioned decision. Proposed selections, published source and ratified decisions must each be recorded with their own evidence.
+**ADR availability.** Use four digits for decision identifiers. [ADR-0001](../decisions/ADR-0001-proposed-architecture-and-workflow.md) records the accepted collaboration agreement. ADR-0003 to ADR-0007 now have versioned files in [`docs/decisions/`](../decisions/README.md), but all five remain `PROPOSED` on 15 December 2026: their review has not taken place and no approver from this register has signed. The written reason, the agenda and the signature sheet are in the [ratification package](../decisions/ratification-package.md); the statuses and this paragraph change in the same pull request once each verdict is signed. ADR-0002 and ADR-0008 to ADR-0011 remain reserved and await a versioned decision. Proposed selections, published source and ratified decisions must each be recorded with their own evidence.
 
 ## 10.2 Clarifications, assumptions and delivery risks
 
