@@ -72,6 +72,9 @@ jobs:
           test -f apps/rendering-lab/out/index.html
           test -f apps/rendering-lab/out/csr/index.html
           test -f apps/rendering-lab/out/isr/first/index.html
+          test -f apps/rendering-lab/out/jamstack/index.html
+          test -f apps/rendering-lab/out/legacy/gssp/index.html
+          grep -q "not available in a static export" apps/rendering-lab/out/legacy/gssp/index.html
           for slug in \
             server-rendering-happens-on-every-request \
             static-generation-happens-once-at-build-time \
