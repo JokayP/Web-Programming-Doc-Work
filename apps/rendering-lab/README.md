@@ -20,9 +20,8 @@ selects the mode with `RENDERING_MODE`:
 
 ## Routes
 
-Published on day 1 even when the routes do not exist yet (SK-102 to SK-104 add
-them). `/` is a static index that documents this table and links the generated
-SSG pages.
+`/` is a static index that documents this table and links the generated SSG
+pages. SK-102 to SK-104 delivered them.
 
 | Route | Strategy | Runs in | Delivered by |
 | --- | --- | --- | --- |
@@ -30,7 +29,11 @@ SSG pages.
 | `/ssg/[slug]` | SSG | Build time | SK-102 (done) |
 | `/isr/[id]` | ISR | Server, revalidated | SK-103 (done) |
 | `/csr` | CSR | Browser | SK-103 (done) |
-| `/legacy/gssp` | SSR (Pages Router) | Server, per request | SK-104 |
+| `/jamstack` | Jamstack | Static file + browser | SK-104 (done) |
+| `/legacy/gssp` | SSR (Pages Router) | Server, per request | SK-104 (done) |
+
+The App Router carries every mode; `/legacy/gssp` is the only Pages Router route.
+The comparison table is in [docs/rendering/app-vs-pages.md](../../docs/rendering/app-vs-pages.md).
 
 ## One route, one file per build mode
 
@@ -48,6 +51,50 @@ therefore selects the files Next.js sees:
 `pageExtensions: ["ts", "tsx", …mode suffix]` keeps the files in the repository
 while each build only compiles its own. Every other route keeps the usual
 `page.tsx` / `route.ts`.
+
+## Pages Router route
+
+`src/pages/legacy/gssp.tsx` coexists with `src/app` and appears under
+`Route (pages)` in the build output. It cannot use the suffix trick: the Pages
+Router takes the route from the **file name**, so `gssp.ssr.tsx` would also be a
+page called `gssp.ssr`. Instead the module exports `getServerSideProps` only when
+`RENDERING_MODE` is not `export`:
+
+```ts
+export const getServerSideProps: GetServerSideProps<Props> | undefined =
+  process.env.RENDERING_MODE !== "export" ? async (context) => … : undefined;
+```
+
+| Build | Route | Behaviour |
+| --- | --- | --- |
+| server | `ƒ /legacy/gssp` | Rendered per request, `cache-control: no-store`, `x-rendered-by: pages-router/getServerSideProps` |
+| export | `○ /legacy/gssp` | Prerendered stub that states the data function needs a server |
+
+`src/pages/_app.tsx` exists only to import the shared stylesheet, because
+`app/layout.tsx` does not apply to `pages/`.
+
+## Jamstack static site
+
+The export build is a folder of files. In Docker the `static` stage of
+`apps/rendering-lab/Dockerfile` copies `out/` and `nginx.conf` onto Nginx, and
+`compose.yaml` publishes it on **port 3101** next to the server build on 3100.
+`nginx.conf` adds the 404 page, immutable caching for `/_next/static/`,
+revalidation for HTML, `/healthz` for the compose healthcheck and security
+headers.
+
+Without Docker the same folder can be served by any static server, which is also
+the proof that no Node process is involved:
+
+```bash
+RENDERING_MODE=export NEXT_PUBLIC_DEMO_API_URL=http://127.0.0.1:4010 \
+  pnpm --dir apps/rendering-lab run build
+python -m http.server 3101 --directory apps/rendering-lab/out
+```
+
+`/jamstack` is a file rendered by `next build` (snapshot captured at build time)
+plus one client component that calls the demo API from the browser. With the API
+stopped, the static part still loads and the live block falls back to the
+snapshot.
 
 ## SSG content
 
@@ -196,6 +243,14 @@ curl -s -X POST http://127.0.0.1:3100/api/revalidate \
 
 # CSR: the shell has no data, the browser does
 curl -s http://127.0.0.1:3100/csr | grep -c "Server rendering happens"   # 0
+
+# Pages Router: two User-Agents, two documents, and the response is not cached
+curl -s -A "curl-alpha" http://127.0.0.1:3100/legacy/gssp | grep -o "<td><code>curl-alpha</code></td>"
+curl -sI http://127.0.0.1:3100/legacy/gssp | grep -i "cache-control\\|x-rendered-by"
+
+# Jamstack: the exported file answers without Node, with or without the API
+python -m http.server 3101 --directory apps/rendering-lab/out &
+curl -s -o /dev/null -w "%{http_code}\\n" http://127.0.0.1:3101/jamstack/
 ```
 
 The build output prints the symbols used by the lab: `○` static, `●` SSG with

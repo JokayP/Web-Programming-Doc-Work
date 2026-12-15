@@ -18,7 +18,7 @@ State labels: `IMPLEMENTADO` = present on `develop` (path given) · `PLANIFICADO
 | **SSR** (server-side rendering) | Node.js server for each request | On every request | Always fresh | Academic demonstration in an independent Next.js module `apps/rendering-lab` | `PROPUESTO` (folder does not exist) |
 | **ISR** (incremental static regeneration) | Next.js server and cache | At build time, then again after a revalidation time or event | Background regeneration without full rebuild | Same independent Next.js module `apps/rendering-lab` | `PROPUESTO` (folder does not exist) |
 
-The Next.js lab also needs its own CSR, SSG and Jamstack examples, because Master §5.2 states that product-side Vite CSR does not satisfy the Next.js demonstration by itself. The verification method for each mode is defined in Master §5.2.
+The Next.js lab also needs its own CSR, SSG and Jamstack examples, because Master §5.2 states that product-side Vite CSR does not satisfy the Next.js demonstration by itself. The verification method for each mode is defined in Master §5.2. The router-level comparison required by Master §5.2 is in [App Router vs Pages Router](../rendering/app-vs-pages.md) (SK-104).
 
 ## 2. Why the authenticated product stays CSR
 
@@ -49,4 +49,4 @@ flowchart LR
 
 - Team ratification of `apps/rendering-lab` as an independent Next.js module (owner and Jira ticket to be confirmed).
 - Whether the lab reads demo data from Core or from its own mock API (to be confirmed; the lab must not become a second product backend).
-- Which Next.js router (App Router or Pages Router) each demonstration uses (Master §5.2 asks to document it).
+- Which Next.js router (App Router or Pages Router) each demonstration uses (Master §5.2 asks to document it). Answered for the lab in [App Router vs Pages Router](../rendering/app-vs-pages.md): the App Router carries every mode and one Pages Router route proves the difference; the product decision stays open.

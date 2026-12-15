@@ -47,6 +47,16 @@ services:
         NEXT_PUBLIC_DEMO_API_URL: http://localhost:4010
     ports:
       - "3101:80"
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 5
     depends_on:
       demo-api:
         condition: service_healthy
