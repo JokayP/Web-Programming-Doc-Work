@@ -1,9 +1,9 @@
 /**
  * Server-side client for the lab demo API.
  *
- * Only Server Components use it: the browser never calls the demo API from
- * these routes. Every call has to be able to fail, because the acceptance
- * criteria include running with the demo API stopped.
+ * Only Server Components and Route Handlers use it: the browser calls the demo
+ * API directly from `/csr`. Every call has to be able to fail, because the
+ * acceptance criteria include running with the demo API stopped.
  */
 
 export type Tip = {
@@ -22,7 +22,13 @@ export type FetchTipsOptions = {
    * `no-store` for per-request reads (SSR), `force-cache` for reads that are
    * supposed to happen once, at build time (SSG).
    */
-  cache?: "no-store" | "force-cache";
+  cache?: "no-store" | "force-cache" | "default";
+  /**
+   * Fetch-level revalidation window, in seconds. Used by the ISR route: the
+   * value is baked into the page cache and the data is refreshed in the
+   * background after it expires.
+   */
+  revalidateSeconds?: number;
   timeoutMs?: number;
 };
 
@@ -32,17 +38,28 @@ export const DEMO_API_URL = (
 
 const DEFAULT_TIMEOUT_MS = 1500;
 
+/** Next.js adds `next` to the standard `RequestInit`. */
+type LabFetchInit = RequestInit & { next?: { revalidate?: number } };
+
 export async function fetchTips(
   options: FetchTipsOptions = {},
 ): Promise<TipsResult> {
-  const { cache = "no-store", timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+  const {
+    cache = "no-store",
+    revalidateSeconds,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+  } = options;
+
+  const init: LabFetchInit = {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(timeoutMs),
+    ...(revalidateSeconds === undefined
+      ? { cache }
+      : { next: { revalidate: revalidateSeconds } }),
+  };
 
   try {
-    const response = await fetch(`${DEMO_API_URL}/api/tips`, {
-      cache,
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    const response = await fetch(`${DEMO_API_URL}/api/tips`, init);
 
     if (!response.ok) {
       return { tips: [], error: `demo API answered HTTP ${response.status}` };
