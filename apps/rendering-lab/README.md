@@ -5,8 +5,8 @@ SSG, ISR, CSR and Jamstack on the same code base. It has its own mutable demo
 API and is **not** part of the SkillCheck product: nothing here ships to web,
 Android or Windows.
 
-Related issues: **SK-101** (scaffold, this page), SK-102 (SSR/SSG), SK-103
-(ISR/CSR), SK-104 (Jamstack and Pages Router), SK-506 (E2E).
+Related issues: **SK-101** (scaffold), SK-102 (SSR/SSG), SK-103 (ISR/CSR),
+SK-104 (Jamstack and Pages Router), SK-506 (E2E).
 
 ## Why two build modes
 
@@ -28,24 +28,26 @@ SSG pages.
 | --- | --- | --- | --- |
 | `/ssr/headers` | SSR | Server, per request | SK-102 (done) |
 | `/ssg/[slug]` | SSG | Build time | SK-102 (done) |
-| `/isr/[id]` | ISR | Server, revalidated | SK-103 |
-| `/csr` | CSR | Browser | SK-103 |
+| `/isr/[id]` | ISR | Server, revalidated | SK-103 (done) |
+| `/csr` | CSR | Browser | SK-103 (done) |
 | `/legacy/gssp` | SSR (Pages Router) | Server, per request | SK-104 |
 
-## How `/ssr/headers` exists in both builds
+## One route, one file per build mode
 
 Route segment config has to be a literal, so `force-dynamic` (server) and
 `force-static` (export) cannot live in the same module. `next.config.ts`
-therefore selects the file Next.js sees:
+therefore selects the files Next.js sees:
 
 | File | Selected when | Behaviour |
 | --- | --- | --- |
 | `page.ssr.tsx` | `RENDERING_MODE=server` | `force-dynamic`, reads `headers()`, fetches the demo API per request |
 | `page.export.tsx` | `RENDERING_MODE=export` | `force-static`, prerendered once, documents that a static export has no request headers |
+| `route.ssr.ts` | `RENDERING_MODE=server` | `POST /api/revalidate`; a static export has no POST handlers, so the route simply does not exist there |
+| `page.ssr.tsx` (ISR) | `RENDERING_MODE=server` | `revalidate = 10`; a static export cannot regenerate, so the export build gets a prerendered stub with `generateStaticParams` |
 
-`pageExtensions: ["tsx", "ssr.tsx" | "export.tsx"]` keeps both files in the
-repository while each build only compiles one of them. Every other route keeps
-the usual `page.tsx`.
+`pageExtensions: ["ts", "tsx", …mode suffix]` keeps the files in the repository
+while each build only compiles its own. Every other route keeps the usual
+`page.tsx` / `route.ts`.
 
 ## SSG content
 
@@ -59,6 +61,40 @@ machine) the module falls back to three fixed articles, so:
 
 `dynamicParams = false` makes unknown slugs a 404 instead of an on-demand render,
 and `revalidate = false` keeps the HTML frozen after the build.
+
+## ISR and on-demand revalidation
+
+`/isr/[id]` sets `revalidate = 10` and reads the demo API with
+`next: { revalidate: 10 }`. The page is cached, then regenerated in the
+background once the window expires:
+
+1. first request caches the HTML;
+2. a request after 10 s still serves the stale copy while the server regenerates;
+3. the next request serves the regenerated copy.
+
+No rebuild is involved. The requested `id` may not exist (tip ids are random per
+API start), and the page always lists the current tips, which is what the
+acceptance test watches.
+
+`POST /api/revalidate` revalidates a page on demand. It needs
+`REVALIDATE_SECRET` in the environment and the matching
+`x-revalidate-secret` header: without the variable it answers 503, with a wrong
+secret 401. `{ "id": "…" }` revalidates that page, `{}` the whole segment.
+
+## CSR and its three states
+
+`/csr` is a static shell: the HTML has no tips, because the data is fetched in
+the browser with TanStack Query. The client component exposes the states with
+`data-state` / `data-testid` hooks:
+
+| State | Trigger |
+| --- | --- |
+| Loading | Reload, or a slow API response |
+| Error | `?fail=1`, the Trigger error button, or a stopped demo API |
+| Data | Default path with the demo API running |
+
+`curl` shows the shell; the browser shows the tips. That difference is the
+acceptance criterion for CSR.
 
 ## Run with Compose
 
@@ -113,8 +149,9 @@ override with `ALLOWED_ORIGINS` (comma separated).
 | Variable | Default | Used by |
 | --- | --- | --- |
 | `RENDERING_MODE` | `server` | `next.config.ts` |
-| `DEMO_API_URL` | `http://127.0.0.1:4010` | Server-side fetches (SK-102+) |
-| `NEXT_PUBLIC_DEMO_API_URL` | `http://127.0.0.1:4010` | Browser fetches in the export |
+| `DEMO_API_URL` | `http://127.0.0.1:4010` | Server-side fetches (SSR, SSG, ISR) |
+| `NEXT_PUBLIC_DEMO_API_URL` | `http://127.0.0.1:4010` | Browser fetches on `/csr` and in the export |
+| `REVALIDATE_SECRET` | unset | `POST /api/revalidate`; unset means 503 |
 | `PORT` | `3100` / `4010` | App and demo API |
 
 ## Checks
@@ -144,6 +181,21 @@ done
 
 # SSG: an unknown slug is a 404, not an on-demand render
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3100/ssg/does-not-exist
+
+# ISR: cache, mutate, wait for the window, request twice
+curl -s http://127.0.0.1:3100/isr/first | grep -o "Tips in the API: <strong>[0-9]*"
+curl -s -X POST http://127.0.0.1:4010/api/tips \
+  -H "content-type: application/json" -d '{"title":"Added while ISR is warm"}'
+sleep 11
+curl -s http://127.0.0.1:3100/isr/first | grep -o "Tips in the API: <strong>[0-9]*"
+curl -s http://127.0.0.1:3100/isr/first | grep -o "Tips in the API: <strong>[0-9]*"
+
+# ISR on demand (server build started with REVALIDATE_SECRET=local-only)
+curl -s -X POST http://127.0.0.1:3100/api/revalidate \
+  -H "x-revalidate-secret: local-only" -H "content-type: application/json" -d '{}'
+
+# CSR: the shell has no data, the browser does
+curl -s http://127.0.0.1:3100/csr | grep -c "Server rendering happens"   # 0
 ```
 
 The build output prints the symbols used by the lab: `○` static, `●` SSG with
