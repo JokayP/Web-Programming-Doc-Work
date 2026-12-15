@@ -7,7 +7,6 @@ import { router } from "./app/router";
 import { AppProviders } from "./app/providers";
 
 import "./styles/theme.css";
-import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
