@@ -17,16 +17,20 @@ const renderingMode = process.env.RENDERING_MODE === "export" ? "export" : "serv
  * - server → `page.ssr.tsx`   (force-dynamic, reads `headers()`)
  * - export → `page.export.tsx` (force-static, documents the limitation)
  *
- * Every other route keeps the usual `page.tsx`.
+ * The same suffix rule covers Route Handlers: `route.ssr.ts` is the on-demand
+ * revalidation endpoint, which cannot exist in a static export and is therefore
+ * invisible to the export build.
+ *
+ * Every other route keeps the usual `page.tsx` / `route.ts`.
  */
-const modeSpecificPageExtension =
-  renderingMode === "export" ? "export.tsx" : "ssr.tsx";
+const modeSpecificExtensions =
+  renderingMode === "export" ? ["export.tsx"] : ["ssr.tsx", "ssr.ts"];
 
 const nextConfig: NextConfig = {
   output: renderingMode === "export" ? "export" : "standalone",
   images: { unoptimized: true },
   trailingSlash: renderingMode === "export",
-  pageExtensions: ["tsx", modeSpecificPageExtension],
+  pageExtensions: ["ts", "tsx", ...modeSpecificExtensions],
   env: { RENDERING_MODE: renderingMode },
 };
 

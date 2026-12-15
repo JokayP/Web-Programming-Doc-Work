@@ -22,14 +22,14 @@ const routes = [
     mode: "ISR",
     runtime: "Server, revalidated",
     implementedBy: "SK-103",
-    href: null,
+    href: "/isr/first",
   },
   {
     path: "/csr",
     mode: "CSR",
     runtime: "Browser",
     implementedBy: "SK-103",
-    href: null,
+    href: "/csr",
   },
   {
     path: "/legacy/gssp",
@@ -116,8 +116,9 @@ export default async function HomePage() {
       </p>
       <p>
         <span className="badge">Implemented</span> SK-102 adds{" "}
-        <code>/ssr/headers</code> and <code>/ssg/[slug]</code>; SK-103 and SK-104
-        add the remaining routes.
+        <code>/ssr/headers</code> and <code>/ssg/[slug]</code>; SK-103 adds{" "}
+        <code>/isr/[id]</code> and <code>/csr</code>; SK-104 adds the remaining
+        route.
       </p>
     </>
   );
