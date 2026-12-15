@@ -49,5 +49,8 @@ RUN pnpm --dir apps/rendering-lab run build
 
 FROM nginx:1.30-alpine AS static
 RUN apk upgrade --no-cache
+# Jamstack server: static files only, no Node. The configuration is part of the
+# repository so the response headers, caching and 404 page are reviewable.
+COPY apps/rendering-lab/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build-export /workspace/apps/rendering-lab/out /usr/share/nginx/html
 EXPOSE 80

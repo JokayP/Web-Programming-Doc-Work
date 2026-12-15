@@ -32,11 +32,18 @@ const routes = [
     href: "/csr",
   },
   {
+    path: "/jamstack",
+    mode: "Jamstack",
+    runtime: "Static file + browser",
+    implementedBy: "SK-104",
+    href: "/jamstack",
+  },
+  {
     path: "/legacy/gssp",
     mode: "SSR (Pages Router)",
     runtime: "Server, per request",
     implementedBy: "SK-104",
-    href: null,
+    href: "/legacy/gssp",
   },
 ];
 
@@ -117,8 +124,10 @@ export default async function HomePage() {
       <p>
         <span className="badge">Implemented</span> SK-102 adds{" "}
         <code>/ssr/headers</code> and <code>/ssg/[slug]</code>; SK-103 adds{" "}
-        <code>/isr/[id]</code> and <code>/csr</code>; SK-104 adds the remaining
-        route.
+        <code>/isr/[id]</code> and <code>/csr</code>; SK-104 adds{" "}
+        <code>/jamstack</code>, the Pages Router route{" "}
+        <code>/legacy/gssp</code> and the Nginx static site on port{" "}
+        <code>3101</code>.
       </p>
     </>
   );
