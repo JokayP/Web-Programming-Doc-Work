@@ -4,14 +4,20 @@ import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 import { validateBuildEnvironment } from "./build-environment";
 import { androidContentPolicy } from "./android-content-policy";
+import { sentryBuildConfig } from "./sentry-config";
 import { themeStartup } from "./theme-startup";
 import { mockProfilePlugin } from "./src/features/auth/mockProfilePlugin";
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   validateBuildEnvironment(env, command);
+  const monitoring = sentryBuildConfig(env.VITE_SENTRY_DSN, env.VITE_BUILD_SHA);
   return {
     base: "./",
+    define: {
+      "import.meta.env.VITE_SENTRY_DSN": JSON.stringify(monitoring?.dsn ?? ""),
+      "import.meta.env.VITE_BUILD_SHA": JSON.stringify(monitoring?.release ?? ""),
+    },
     plugins: [
       themeStartup(),
       ...(env.VITE_CLIENT_PLATFORM === "android" ? [androidContentPolicy(env)] : []),

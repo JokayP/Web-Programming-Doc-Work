@@ -8,6 +8,7 @@ x-core: &core
     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-skillcheck_dev}
     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-skillcheck_dev}
     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-skillcheck-dev-only}
+    SENTRY_DSN: ${SKILLCHECK_CORE_SENTRY_DSN:-}
     FLYWAY_ALLOW_OUT_OF_ORDER: ${FLYWAY_ALLOW_OUT_OF_ORDER:-false}
     # Shared by both replicas (volume audio-data), so either one can read an uploaded file.
     AUDIO_STORAGE_PATH: /data/audio
@@ -50,6 +51,8 @@ services:
     build:
       context: ../apps/api
       dockerfile: core/Dockerfile
+      args:
+        SKILLCHECK_BUILD_SHA: ${SKILLCHECK_BUILD_SHA:-}
     environment:
       <<: *core-env
       INSTANCE_ID: core-a
@@ -102,10 +105,13 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         VITE_DEPLOYMENT_ENV: development
+        VITE_BUILD_SHA: ${SKILLCHECK_BUILD_SHA:-}
+        VITE_SENTRY_DSN: ${SKILLCHECK_WEB_SENTRY_DSN:-}
     restart: unless-stopped
     networks: [ingress]
     environment:
       SKILLCHECK_ENV: development
+      SKILLCHECK_CSP_SENTRY_ORIGIN: ${SKILLCHECK_CSP_SENTRY_ORIGIN:-}
       SKILLCHECK_CSP_WS_ORIGINS: ws://127.0.0.1:${WEB_PORT:-8080} ws://localhost:${WEB_PORT:-8080}
     ports:
       - "${DEV_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8080}:80"

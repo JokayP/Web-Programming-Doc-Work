@@ -16,6 +16,7 @@
 !apps/web/build-environment.ts
 !apps/web/theme-startup.ts
 !apps/web/android-content-policy.ts
+!apps/web/sentry-config.ts
 !apps/web/src/
 !apps/web/src/**
 !apps/rendering-lab/
