@@ -17,6 +17,7 @@
     "@capacitor/core": "8.6.3",
     "@hookform/resolvers": "5.2.2",
     "@sentry/react": "11.27.0",
+    "@skillcheck/audio-wasm": "workspace:*",
     "@skillcheck/shared": "workspace:*",
     "@skillcheck/ui": "workspace:*",
     "@tanstack/react-query": "5.108.7",

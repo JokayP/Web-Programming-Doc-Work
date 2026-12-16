@@ -223,9 +223,12 @@ jobs:
             apps/api/**/target/surefire-reports/
             apps/api/**/target/failsafe-reports/
 
+  audio-wasm:
+    uses: ./.github/workflows/wasm.yml
+
   android:
     name: Capacitor Android debug build
-    needs: detect
+    needs: [detect, audio-wasm]
     if: needs.detect.outputs.web != '' && needs.detect.outputs.android != ''
     runs-on: ubuntu-latest
     steps:
@@ -243,6 +246,10 @@ jobs:
         with:
           packages: "platform-tools platforms;android-36 build-tools;35.0.0"
       - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-wasm-client
+          path: packages/audio-wasm/generated
       - name: Build and sync Android
         env:
           VITE_CLIENT_PLATFORM: android
@@ -268,7 +275,7 @@ jobs:
 
   desktop:
     name: Tauri Windows build
-    needs: detect
+    needs: [detect, audio-wasm]
     if: needs.detect.outputs.desktop != ''
     runs-on: windows-latest
     steps:
@@ -295,6 +302,10 @@ jobs:
           name: rust-tests
           path: rust-tests.log
           if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-wasm-client
+          path: packages/audio-wasm/generated
       - name: Build Windows executable
         shell: pwsh
         env:
@@ -372,7 +383,7 @@ jobs:
 
   qa-gate:
     name: Integration readiness
-    needs: [detect, workspace, web, java, android, desktop, compose-smoke]
+    needs: [detect, workspace, web, java, audio-wasm, android, desktop, compose-smoke]
     if: always()
     runs-on: ubuntu-latest
     env:

@@ -94,6 +94,20 @@ def check_monitoring_csp(report: Report) -> None:
                  "tauri-sentry-connect-src", "validated build origin only")
 
 
+def check_wasm_csp(report: Report) -> None:
+    tauri = json.loads(TAURI_CONFIG.read_text(encoding="utf-8"))["app"]["security"]["csp"]
+    policies = {
+        "tauri": tauri,
+        "android": (ROOT / "apps/web/android-content-policy.ts").read_text(encoding="utf-8"),
+        "nginx": (ROOT / "infra/nginx/web.conf").read_text(encoding="utf-8"),
+    }
+    for target, policy in policies.items():
+        report.check("script-src 'self' 'wasm-unsafe-eval'" in policy and "'unsafe-eval'" not in policy,
+                     f"{target}-wasm-script-src", "supports WebAssembly without JavaScript eval")
+    report.check("application/wasm wasm" in policies["nginx"], "nginx-wasm-content-type",
+                 "Wasm has an explicit MIME type")
+
+
 def main() -> int:
     report = Report()
     for path in (MANIFEST, TAURI_CONFIG):
@@ -103,6 +117,7 @@ def main() -> int:
     check_android(report)
     check_tauri(report)
     check_monitoring_csp(report)
+    check_wasm_csp(report)
     print("RESULT: FAIL" if report.failed else "RESULT: PASS")
     return 1 if report.failed else 0
 
