@@ -1,6 +1,7 @@
 package ec.edu.uce.skillcheck.core.error;
 
 import ec.edu.uce.skillcheck.core.attempt.application.AudioStorageException;
+import io.sentry.Sentry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
@@ -170,6 +171,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("Unexpected request failure ({})", ex.getClass().getSimpleName());
+        // MVC resolves this failure here before the SDK's fallback exception resolver can see it.
+        Sentry.captureException(ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.", request);
     }
 

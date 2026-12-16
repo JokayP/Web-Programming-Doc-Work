@@ -218,6 +218,7 @@ jobs:
           VITE_AUTH_MODE: ${{ needs.detect.outputs.auth_mode }}
           VITE_OIDC_AUTHORITY: ${{ needs.detect.outputs.oidc_authority }}
           VITE_OIDC_CLIENT_ID: ${{ needs.detect.outputs.android_oidc_client_id }}
+          VITE_BUILD_SHA: ${{ github.sha }}
           VITE_API_BASE_URL: ${{ needs.detect.outputs.ingress }}
         run: |
           pnpm --dir apps/web run build
@@ -259,6 +260,7 @@ jobs:
           VITE_AUTH_MODE: ${{ needs.detect.outputs.auth_mode }}
           VITE_OIDC_AUTHORITY: ${{ needs.detect.outputs.oidc_authority }}
           VITE_OIDC_CLIENT_ID: ${{ needs.detect.outputs.windows_oidc_client_id }}
+          VITE_BUILD_SHA: ${{ github.sha }}
           VITE_API_BASE_URL: ${{ needs.detect.outputs.ingress }}
         run: |
           if ($env:SKILLCHECK_ENV -eq 'DEV') { Remove-Item Env:VITE_API_BASE_URL -ErrorAction SilentlyContinue }
