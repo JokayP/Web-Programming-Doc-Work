@@ -90,7 +90,9 @@ jobs:
 
   e2e:
     name: Playwright E2E
-    runs-on: ubuntu-latest
+    # Playwright 1.58.2 does not support ubuntu26.04, which is what
+    # `ubuntu-latest` resolves to; the browser install fails before any test.
+    runs-on: ubuntu-24.04
     needs: server-build
     steps:
       - uses: actions/checkout@v4
