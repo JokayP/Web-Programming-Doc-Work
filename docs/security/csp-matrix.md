@@ -19,7 +19,7 @@ The table shows explicit directives in source. A dash means the directive is omi
 | Directive | Web / Nginx | Android / Capacitor | Windows / Tauri |
 | --- | --- | --- | --- |
 | `default-src` | `'self'` | `'self'` | `'self'` |
-| `script-src` | `'self'` | `'self'` | `'self'` |
+| `script-src` | `'self' 'wasm-unsafe-eval'` | `'self' 'wasm-unsafe-eval'` | `'self' 'wasm-unsafe-eval'` |
 | `style-src` | `'self' 'unsafe-inline'` | `'self' 'unsafe-inline'` | `'self' 'unsafe-inline'` |
 | `img-src` | `'self' data:` | `'self' data:` | `'self' asset: http://asset.localhost data:` |
 | `font-src` | `'self'` | `'self'` | `'self'` |
@@ -51,6 +51,6 @@ WP-158 adds one exact optional HTTPS ingest origin to `connect-src`. Android and
 | --- | --- |
 | Stripe test Checkout | A redirect to Stripe-hosted Checkout can use the backend to create the session and avoids loading Stripe.js or frames in the app. An embedded flow would require reviewing the selected Stripe product's exact `script-src`, `frame-src`, `connect-src` and any necessary image origins on each client. Android `form-action 'self'` also affects cross-origin form submissions. Preserve the test-mode boundary and verify redirect/return behavior on the native clients. [Stripe Checkout](https://docs.stripe.com/payments/checkout/how-checkout-works) · [Stripe security guide](https://docs.stripe.com/security/guide) |
 | Sentry | For a browser SDK that sends events directly, review the exact HTTPS ingest origin in `connect-src` for each environment. Session Replay can add worker requirements and needs separate privacy approval. Review whether a bundled same-origin worker meets the feature's needs before considering blob-backed workers. [Sentry CSP guidance](https://www.sentry.help/en/articles/13965155-how-do-i-configure-my-content-security-policy-csp-to-allow-sentry) · [Replay configuration](https://docs.sentry.io/platforms/javascript/session-replay/configuration/) |
-| WebAssembly | The current `script-src` values omit `'wasm-unsafe-eval'`. Review that narrowly scoped source expression for WASM compilation where required. Serve local modules with `application/wasm` for streaming, verify any fetch/worker sources, and test supported Android WebView and WebView2 versions. Keep general JavaScript `'unsafe-eval'` out of the policy. [MDN `script-src`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src) |
+| WebAssembly | WP-160 enables same-origin audio analysis through `'wasm-unsafe-eval'` in `script-src`. Nginx serves the packaged asset as `application/wasm`. WebViews can instantiate buffered bytes if streaming is unavailable. The app falls back to local JavaScript when loading or compiling the asset fails. Keep general JavaScript `'unsafe-eval'` out of the policy. [MDN `script-src`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src) |
 
 For future policy changes, capture the response header or packaged policy and check console violations in the actual browser or WebView. Exercise same-origin assets, themes, recording playback, API calls, WebSocket upgrades, OIDC and any added integration. A Vite browser run alone cannot verify the Nginx header or packaged WebView enforcement.

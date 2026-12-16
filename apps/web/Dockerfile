@@ -1,9 +1,18 @@
+FROM rust:1.100.1-bookworm AS audio-wasm
+WORKDIR /audio-wasm
+RUN rustup target add wasm32-unknown-unknown
+RUN cargo install wasm-pack --version 0.15.1 --locked
+COPY packages/audio-wasm/Cargo.toml packages/audio-wasm/Cargo.lock ./
+COPY packages/audio-wasm/src/lib.rs ./src/lib.rs
+RUN wasm-pack build --target web --release --out-dir generated --out-name audio_wasm -- --locked
+
 FROM node:24-bookworm-slim AS build
 
 WORKDIR /workspace
 RUN corepack enable
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/web/package.json ./apps/web/package.json
+COPY packages/audio-wasm/package.json ./packages/audio-wasm/package.json
 COPY apps/rendering-lab/package.json ./apps/rendering-lab/package.json
 COPY apps/mobile/package.json ./apps/mobile/package.json
 COPY apps/desktop/package.json ./apps/desktop/package.json
@@ -12,7 +21,9 @@ COPY packages/shared/package.json ./packages/shared/package.json
 RUN pnpm --filter @skillcheck/web install --frozen-lockfile
 
 COPY apps/web/index.html apps/web/tsconfig.json apps/web/vite.config.ts ./apps/web/
-COPY apps/web/build-environment.ts apps/web/theme-startup.ts apps/web/android-content-policy.ts apps/web/sentry-config.ts ./apps/web/
+COPY apps/web/build-environment.ts apps/web/theme-startup.ts apps/web/android-content-policy.ts apps/web/sentry-config.ts apps/web/audio-wasm-assets.ts ./apps/web/
+COPY packages/audio-wasm/src/ ./packages/audio-wasm/src/
+COPY --from=audio-wasm /audio-wasm/generated/ ./packages/audio-wasm/generated/
 COPY apps/web/src/ ./apps/web/src/
 COPY packages/ui/ ./packages/ui/
 COPY packages/shared/src/ ./packages/shared/src/

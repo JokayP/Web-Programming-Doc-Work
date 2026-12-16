@@ -17,6 +17,7 @@
 !apps/web/theme-startup.ts
 !apps/web/android-content-policy.ts
 !apps/web/sentry-config.ts
+!apps/web/audio-wasm-assets.ts
 !apps/web/src/
 !apps/web/src/**
 !apps/rendering-lab/
@@ -28,6 +29,12 @@
 
 # Shared UI package required by the web application.
 !packages/
+!packages/audio-wasm/
+!packages/audio-wasm/package.json
+!packages/audio-wasm/Cargo.toml
+!packages/audio-wasm/Cargo.lock
+!packages/audio-wasm/src/
+!packages/audio-wasm/src/**
 !packages/ui/
 !packages/ui/**
 packages/ui/node_modules/
