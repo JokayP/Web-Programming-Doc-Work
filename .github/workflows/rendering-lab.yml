@@ -87,3 +87,41 @@ jobs:
           name: rendering-lab-static
           path: apps/rendering-lab/out/
           if-no-files-found: error
+
+  e2e:
+    name: Playwright E2E
+    # Playwright 1.58.2 does not support ubuntu26.04, which is what
+    # `ubuntu-latest` resolves to; the browser install fails before any test.
+    runs-on: ubuntu-24.04
+    needs: server-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Server build
+        env:
+          RENDERING_MODE: server
+        run: pnpm --dir apps/rendering-lab run build
+      - name: Install Playwright Chromium
+        working-directory: apps/rendering-lab
+        run: pnpm exec playwright install --with-deps chromium
+      - name: E2E with the demo API running
+        run: pnpm --dir apps/rendering-lab run e2e
+      - name: E2E with the demo API stopped
+        env:
+          E2E_DEMO_API: "off"
+          E2E_REPORT_DIR: "../playwright-report/api-off"
+          E2E_OUTPUT_DIR: "../test-results/api-off"
+        run: pnpm --dir apps/rendering-lab run e2e:api-off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rendering-lab-e2e-report
+          path: |
+            apps/rendering-lab/playwright-report/
+            apps/rendering-lab/test-results/
+          if-no-files-found: warn
