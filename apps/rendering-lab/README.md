@@ -212,6 +212,40 @@ pnpm --dir apps/rendering-lab run build
 `rendering-lab.yml` runs lint, typecheck, the server build and the static
 export on every change under this folder.
 
+## End-to-end tests
+
+`e2e/` holds five Playwright specs (1.58.2, the same version as `tests/`):
+
+| Spec | Covers | Run |
+| --- | --- | --- |
+| `ssr.spec.ts` | Two User-Agents get different HTML from `/ssr/headers` | live |
+| `csr.spec.ts` | `loading`, `data` and `error` on `/csr` with `page.route` | live |
+| `isr.spec.ts` | `/isr/[id]` keeps the cached count, then regenerates a new tip | live |
+| `ssg.spec.ts` | Three `/ssg/[slug]` pages served with the demo API stopped | `@api-off` |
+| `jamstack.spec.ts` | `/jamstack` renders and its live block falls back to the snapshot | `@api-off` |
+
+The suite runs twice because SSG and Jamstack have to be observed with nothing
+listening on port 4010. The first run starts the lab and the demo API; the
+second one starts only the lab.
+
+```bash
+# 1. the server build must exist (the CI job builds before running Playwright)
+RENDERING_MODE=server pnpm --dir apps/rendering-lab run build
+
+# 2. live run: SSR, ISR and CSR with the demo API up
+pnpm --dir apps/rendering-lab run e2e
+
+# 3. outage run: SSG and Jamstack with the demo API stopped
+E2E_DEMO_API=off pnpm --dir apps/rendering-lab run e2e:api-off
+```
+
+Playwright starts `next start` on 3100 and the demo API on 4010 itself; both
+ports must be free. The HTML report lands in `apps/rendering-lab/playwright-report/`
+and CI uploads it as the `rendering-lab-e2e-report` artifact.
+
+On a workstation where Playwright cannot download its own browser, point it at
+an installed Chromium with `E2E_CHROMIUM_PATH=/path/to/chrome`.
+
 ## Verifying the rendering strategies
 
 ```bash
