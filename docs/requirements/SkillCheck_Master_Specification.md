@@ -574,6 +574,8 @@ Business API paths use the `/api/v1` prefix. The WebSocket contract uses `/ws/at
 
 ## 13.2 Contract discrepancy register
 
+**Historical WP-118 findings.** At `2361aba`, the integrated changes from `e2e7776` in §13.4 supersede the implementation descriptions below for S3-03–06, S3-08–09 and S3-12–17. Use §13.4 for current behavior. In particular, owned results and WebSocket forwarding are present. Data upgrades, cross-replica delivery and native acceptance still need environment evidence. S3-07, S3-10 and S3-11 remain open for Checkout, rounding and provider processing.
+
 “Resolved” means the historical ambiguity is reconciled to an observable contract. “Pending” means implementation or verification remains. “Requires ratification” identifies a decision needed before adopting a contract or trade-off.
 
 | ID | Historical requirement or expectation | Current implementation | Evidence | Remaining risk | Proposed resolution | Related issue | Status |
